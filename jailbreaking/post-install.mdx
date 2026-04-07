@@ -1,0 +1,135 @@
+---
+title: "Post-install"
+description: "What to do after palera1n boots your device into the jailbroken state — installing a package manager, using SSH, and understanding jailbreak file locations."
+---
+
+After palera1n boots your device into the jailbroken state, you need to install a bootstrap and package manager before you can install tweaks and packages. The steps differ slightly by platform.
+
+## iOS and iPadOS
+
+<Steps>
+  <Step title="Wait for the loader app">
+    After the device boots, the **palera1n loader app** will appear on your home screen. This can take **up to 1 minute**.
+
+    <Tip>
+      If the loader app does not appear after a minute, use this shortcut to open it directly:
+      [https://www.icloud.com/shortcuts/8cd5f489c8854ee0ab9ee38f2e62f87d](https://www.icloud.com/shortcuts/8cd5f489c8854ee0ab9ee38f2e62f87d)
+    </Tip>
+  </Step>
+  <Step title="Install a package manager">
+    Open the loader app and select a package manager to install. This also bootstraps your device, setting up the jailbreak environment.
+  </Step>
+</Steps>
+
+## tvOS
+
+<Steps>
+  <Step title="Open the loader app">
+    The palera1n loader app appears directly on the home screen after booting. Open it.
+  </Step>
+  <Step title="Install a package manager">
+    Select a package manager to install. This also bootstraps your device.
+  </Step>
+</Steps>
+
+## bridgeOS
+
+<Note>
+  Bootstrapping is not currently supported on bridgeOS. Only the built-in SSH server is available.
+</Note>
+
+On bridgeOS, use the SSH server to access the device (see below).
+
+## Built-in SSH server
+
+palera1n includes a built-in SSH server that starts automatically when jailbroken.
+
+| Platform | Port | Interfaces |
+|---|---|---|
+| iOS / iPadOS | 44 | Loopback only (`127.0.0.1`) |
+| tvOS | 44 | All interfaces |
+| bridgeOS | 44 | All interfaces |
+
+<Warning>
+  After bootstrapping rootful mode, the built-in SSH server may not be accessible with a password, because the bootstrap uses a custom `crypt()` function that the built-in server does not support.
+</Warning>
+
+## Jailbreak file locations
+
+A temporary filesystem is mounted on `/cores` during the boot process. Jailbreak files needed at boot are stashed here. No files are written to the actual disk unless you use the SSH server or the loader app to install packages.
+
+<Tabs>
+  <Tab title="Rootless">
+    | Purpose | Path |
+    |---|---|
+    | Jailbreak launch daemons | `/var/jb/Library/LaunchDaemons` |
+    | Early boot executables | `/var/jb/etc/rc.d` |
+    | Temporary jailbreak filesystem | `/cores` |
+  </Tab>
+  <Tab title="Rootful">
+    | Purpose | Path |
+    |---|---|
+    | Jailbreak launch daemons | `/Library/LaunchDaemons` |
+    | Early boot executables | `/etc/rc.d` |
+    | Temporary jailbreak filesystem | `/cores` |
+  </Tab>
+</Tabs>
+
+Early boot executables are run after all filesystems have been mounted, before daemons are launched.
+
+## Safe mode
+
+If a tweak or daemon is causing your device to crash or misbehave, boot into safe mode. In safe mode, jailbreak daemons and early boot executables are not run. The loader app and built-in SSH server remain available, as do any jailbreak-specific apps you have installed.
+
+To boot into safe mode, run palera1n with the `-s` flag:
+
+```bash
+# Rootless
+palera1n -l -s
+
+# Rootful
+palera1n -f -s
+```
+
+To exit safe mode from within the device, use `p1ctl`:
+
+```bash
+p1ctl exitsafe
+```
+
+This exits safe mode and triggers a userspace reboot.
+
+## p1ctl — command-line loader access
+
+`p1ctl` is a command-line tool on the device that provides access to the palera1n loader without using the graphical app.
+
+```bash
+# Deploy a bootstrap from a zstd compressed tarball
+p1ctl bootstrap bootstrap.tar.zst
+
+# Exit safe mode and trigger a userspace reboot
+p1ctl exitsafe
+
+# Print the kernel base address
+p1ctl kbase
+
+# Print the kernel slide
+p1ctl kslide
+
+# Print palera1n flags
+p1ctl palera1n_flags
+
+# Reboot userspace (safely unmounts /Developer first)
+p1ctl reboot-userspace
+
+# Remove jailbreak files (not supported on rootful with fakefs)
+p1ctl revert-install
+```
+
+<Note>
+  `p1ctl bootstrap` only deploys the bootstrap tarball itself. Unlike the graphical loader, it does not add additional repositories or install packages automatically.
+</Note>
+
+<Note>
+  `p1ctl exitsafe` will succeed even if the device is not currently in safe mode — it always triggers a userspace reboot.
+</Note>

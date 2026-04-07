@@ -1,0 +1,110 @@
+---
+title: "DFU mode"
+description: "Learn what DFU mode is, how to enter it on different device types, and how to use palera1n's built-in DFU helper."
+---
+
+DFU (Device Firmware Update) mode is a low-level state that allows a computer to communicate with an Apple device before the operating system loads. palera1n requires your device to be in DFU mode in order to apply the checkm8 bootROM exploit.
+
+## The palera1n DFU helper
+
+palera1n includes a built-in DFU helper that guides you through the process with timed on-screen instructions. When you run a standard jailbreak command, the DFU helper runs automatically.
+
+You can also run the DFU helper on its own without proceeding to jailbreak:
+
+```bash
+palera1n -D
+```
+
+The `-D` / `--dfuhelper` flag executes the DFU helper and then exits.
+
+## Before you start
+
+<Warning>
+  Official Apple USB-C cables and some third-party USB-C cables cannot be used to enter DFU mode. Use a **USB-A cable**. A USB-A cable with a male USB-C to female USB-A adapter also works correctly.
+</Warning>
+
+Confirm your device is connected via USB and recognised by your computer before running palera1n.
+
+## DFU entry instructions by device type
+
+<Tabs>
+  <Tab title="Home button devices">
+    Devices with a physical home button (iPhone 6s, iPhone 7, iPhone 8, iPhone SE 2016, iPad models with home button, iPod Touch 7th generation):
+
+    <Steps>
+      <Step title="Hold home + power button">
+        Press and hold both the **home button** and the **power (side) button** at the same time for 4 seconds.
+      </Step>
+      <Step title="Release power, keep holding home">
+        After 4 seconds, release the **power button** while continuing to hold the **home button**.
+      </Step>
+      <Step title="Hold home button">
+        Continue holding the **home button** for 10 more seconds.
+      </Step>
+      <Step title="Confirm DFU entry">
+        If the screen stays black and palera1n reports "Device entered DFU mode successfully", you are in DFU mode. If the Apple logo appears, the device did not enter DFU mode — try again from step 1.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="No home button devices">
+    Devices without a physical home button — iPhone X:
+
+    <Steps>
+      <Step title="Hold volume down + side button">
+        Press and hold both the **volume down button** and the **side button** at the same time for 4 seconds.
+      </Step>
+      <Step title="Release side button, keep holding volume down">
+        After 4 seconds, release the **side button** while continuing to hold the **volume down button**.
+      </Step>
+      <Step title="Hold volume down button">
+        Continue holding the **volume down button** for 10 more seconds.
+      </Step>
+      <Step title="Confirm DFU entry">
+        If the screen stays black and palera1n reports "Device entered DFU mode successfully", you are in DFU mode. If the Apple logo appears, try again from step 1.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Apple TV HD">
+    <Steps>
+      <Step title="Hold menu + play button">
+        Press and hold both the **menu button** and the **play/pause button** on the Siri Remote at the same time. palera1n will display a countdown.
+      </Step>
+      <Step title="Wait for DFU mode">
+        Continue holding until palera1n confirms the device has entered DFU mode. The Apple TV display will go black.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Apple TV 4K">
+    The Apple TV 4K (1st generation) enters DFU mode automatically. palera1n will reboot the device and wait for it to reconnect in DFU mode without requiring any button presses.
+
+    <Note>
+      Depending on your connection method, you might need to press a button on your cable or board during the reboot. palera1n will inform you if this applies to your setup.
+    </Note>
+  </Tab>
+</Tabs>
+
+## Confirming DFU mode
+
+When a device is in DFU mode:
+
+- The screen is completely black (no Apple logo, no text).
+- palera1n prints `Device entered DFU mode successfully`.
+
+If you see the Apple logo or a "Connect to iTunes" screen, the device is in recovery mode, not DFU mode. Disconnect, reboot normally, and try again.
+
+## If DFU entry fails
+
+<AccordionGroup>
+  <Accordion title="The Apple logo appeared during the button sequence">
+    You held the power/side button for too long before releasing it. Reboot the device normally (hold power + volume down and slide to power off, or hold power + home) and try again, being careful to release the power button at the correct time.
+  </Accordion>
+  <Accordion title="palera1n says 'Whoops, device did not enter DFU mode'">
+    The timing was off. palera1n will wait for the device to reconnect and you can try again. Follow the on-screen countdown instructions precisely.
+  </Accordion>
+  <Accordion title="The device is not recognised at all">
+    Try a different USB port or a different USB-A cable. Ensure you are not using a USB-C cable directly. On Linux, ensure at least one USB device is connected if you are on a platform without built-in USB hubs (such as Apple Silicon Macs running Linux).
+  </Accordion>
+  <Accordion title="The exploit is unreliable">
+    The checkm8 exploit can have a lower success rate on certain hosts, including AMD desktop CPUs and some MediaTek devices. If you experience repeated failures, try a different computer if one is available.
+  </Accordion>
+</AccordionGroup>

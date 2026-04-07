@@ -1,0 +1,112 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "palera1n",
+  "projectDescription": "A semi-tethered checkm8 jailbreak for arm64 iOS/iPadOS/tvOS 15.0+ and bridgeOS 5.0+ devices, supporting A8 through A11 and T2 chips.",
+  "theme": "aspen",
+  "primaryColor": "#b2adb2",
+  "lightColor": "#d1dcd1",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Jailbreaking",
+            "pages": [
+              "jailbreaking/rootless",
+              "jailbreaking/rootful",
+              "jailbreaking/dfu-mode",
+              "jailbreaking/post-install"
+            ]
+          },
+          {
+            "group": "Device Support",
+            "pages": [
+              "devices/supported-devices",
+              "devices/requirements"
+            ]
+          },
+          {
+            "group": "Troubleshooting",
+            "pages": [
+              "troubleshooting/common-issues",
+              "troubleshooting/recovery",
+              "troubleshooting/faq"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "CLI Reference",
+            "pages": [
+              "reference/palera1n",
+              "reference/p1ctl",
+              "reference/flags",
+              "reference/environment-variables"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/pongo-shell",
+              "advanced/override-files",
+              "advanced/t2-devices"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Semi-tethered jailbreak using the checkm8 bootROM exploit",
+    "Supports rootless and rootful (fakefs) jailbreak modes",
+    "Works on A8 through A11 devices and Apple T2 chips",
+    "Compatible with iOS/iPadOS/tvOS 15.0+ and bridgeOS 5.0+",
+    "Interactive TUI and CLI modes",
+    "PongoOS shell access for advanced users",
+    "DFU helper with step-by-step button press guidance",
+    "Built-in SSH server on port 44 after jailbreak",
+    "Override support for custom ramdisk, KPF, overlay, and Pongo images"
+  ],
+  "publicApiSurface": [
+    "palera1n -l (rootless jailbreak)",
+    "palera1n -f (rootful jailbreak)",
+    "palera1n -fc (setup fakefs for rootful)",
+    "palera1n --force-revert (remove jailbreak)",
+    "palera1n -D (DFU helper only)",
+    "palera1n -E (enter recovery mode)",
+    "palera1n -n (exit recovery mode)",
+    "palera1n -R (reboot device)",
+    "palera1n -I (device info)",
+    "palera1n -p (PongoOS shell)",
+    "palera1n -P (PongoOS shell with default images)",
+    "palera1n -s (safe mode)",
+    "palera1n -v (debug logging)",
+    "palera1n -V (verbose boot)",
+    "palera1n -e <boot-args> (custom boot arguments)",
+    "palera1n -k <pongo> (override PongoOS image)",
+    "palera1n -K <kpf> (override kernel patchfinder)",
+    "palera1n -r <ramdisk> (override ramdisk)",
+    "palera1n -o <overlay> (override overlay file)",
+    "palera1n -i <checkra1n> (override checkra1n binary)",
+    "p1ctl bootstrap <file> (deploy bootstrap)",
+    "p1ctl exitsafe (exit safe mode)",
+    "p1ctl kbase (print kernel base)",
+    "p1ctl kslide (print kernel slide)",
+    "p1ctl palera1n_flags (print jailbreak flags)",
+    "p1ctl reboot-userspace (reboot userspace)",
+    "p1ctl revert-install (remove jailbreak files)"
+  ]
+}

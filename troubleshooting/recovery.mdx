@@ -1,0 +1,113 @@
+---
+title: "Recovery"
+description: "How to exit recovery mode and recover a device that is stuck."
+---
+
+## Exiting Recovery Mode
+
+If your device is stuck in recovery mode (displaying the connect-to-iTunes
+screen), you can exit it using any of the following methods.
+
+### Method 1: palera1n
+
+```bash
+palera1n -n
+```
+
+The `-n` / `--exit-recovery` flag tells palera1n to exit recovery mode and
+quit immediately.
+
+### Method 2: irecovery
+
+```bash
+irecovery -n
+```
+
+[irecovery](https://github.com/libimobiledevice/irecovery) is a standalone
+utility for communicating with devices in recovery and DFU mode.
+
+### Method 3: futurerestore
+
+```bash
+futurerestore --exit-recovery
+```
+
+[futurerestore](https://github.com/futurerestore/futurerestore) includes a
+convenience flag to send the exit-recovery command without performing a restore.
+
+### If none of the above work
+
+If the device remains in recovery mode after trying all three commands, restore
+it using:
+
+- **Windows or macOS**: iTunes
+- **macOS (Catalina and later)**: Finder
+
+Connect the device, select it in iTunes or Finder, and click **Restore iPhone**
+(or the equivalent for your device type). Note that restoring will erase the
+device.
+
+---
+
+## USB Multiplexer Daemon on Linux (`/var/run/usbmuxd`)
+
+On Linux, palera1n communicates with connected Apple devices through
+**usbmuxd** (USB Multiplexer Daemon). usbmuxd creates a socket at
+`/var/run/usbmuxd` that tools such as palera1n, irecovery, and libimobiledevice
+use to talk to the device over USB.
+
+<Note>
+  If palera1n reports that it cannot connect to a device on Linux, check that
+  the `usbmuxd` service is running:
+
+  ```bash
+  systemctl status usbmuxd
+  ```
+
+  If it is not running, start it with:
+
+  ```bash
+  sudo systemctl start usbmuxd
+  ```
+</Note>
+
+---
+
+## Getting Out of DFU Mode (Stuck Device)
+
+If your device is stuck in DFU mode (black screen, no display), you need to
+force-restart it. The button combination differs by device type.
+
+### Devices with a Home button
+
+<Steps>
+  <Step title="Hold Home + Power">
+    Press and hold both the **Home button** and the **Power (Sleep/Wake)**
+    button simultaneously.
+  </Step>
+  <Step title="Keep holding for 10 seconds or more">
+    Continue holding both buttons for at least **10 seconds** until the Apple
+    logo appears, then release.
+  </Step>
+</Steps>
+
+### Devices without a Home button (Face ID devices)
+
+<Steps>
+  <Step title="Press Volume Up">
+    Quickly press and release the **Volume Up** button.
+  </Step>
+  <Step title="Press Volume Down">
+    Quickly press and release the **Volume Down** button.
+  </Step>
+  <Step title="Hold the Side button">
+    Press and hold the **Side (Power)** button until the Apple logo appears,
+    then release.
+  </Step>
+</Steps>
+
+<Warning>
+  After a force restart from DFU mode, the device will boot normally (unjailbroken).
+  You will need to run palera1n again to re-enter the jailbroken state, as
+  palera1n is semi-tethered.
+</Warning>

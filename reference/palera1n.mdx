@@ -1,0 +1,302 @@
+---
+title: "palera1n"
+description: "Complete CLI reference for the palera1n jailbreak tool — arm64 iOS/iPadOS/tvOS 15.0–26.0, bridgeOS 5.0–10.0."
+---
+
+## Synopsis
+
+```bash
+palera1n [-BcCdDEfhIlLnpPRsSTvV] [-e boot-args] [-k pongo] [-o overlay] [-r ramdisk] [-K kpf] [-i checkra1n] [--version] [--force-revert]
+```
+
+## Description
+
+`palera1n` jailbreaks arm64 (arm64e excluded) iOS/iPadOS/tvOS 15.0–26.0 and bridgeOS 5.0–10.0 devices using the **checkm8** bootROM exploit.
+
+`palera1n` offers two jailbreak modes:
+
+- **Rootful** — A new APFS volume (fakefs) is created and `/` is writable. Supported on iOS/iPadOS 15.0+ and tvOS 18.2+. On older tvOS and bridgeOS, the actual root filesystem is modified instead.
+- **Rootless** — `/` cannot be written to. Supported on iOS/iPadOS only.
+
+Because `palera1n` relies on the checkm8 bootROM exploit, it is **semi-tethered**: you must run `palera1n` again after every reboot to re-enter the jailbroken state, but the device will still boot normally without it.
+
+<Warning>
+**A11 devices** (iPhone 8, iPhone 8 Plus, iPhone X) cannot use a passcode while jailbroken.
+
+On **iOS 15**, the passcode must be disabled while jailbroken. On **iOS 16**, the passcode must have never been set since the last restore. *Reset All Settings* counts as a restore; a backup may be used to restore data afterward.
+</Warning>
+
+<Note>
+arm64e devices (A12 and later) will never be supported.
+</Note>
+
+## Options
+
+### Informational
+
+<ParamField path="--version" type="flag">
+  Print the program version and exit.
+</ParamField>
+
+<ParamField path="-h, --help" type="flag">
+  Print help text and exit.
+</ParamField>
+
+<ParamField path="-I, --device-info" type="flag">
+  Print information about the connected device (mode, product type, architecture, version, display name) and exit.
+</ParamField>
+
+### Jailbreak Mode
+
+<ParamField path="-l, --rootless" type="flag">
+  Proceed in rootless mode. Supported on iOS/iPadOS only.
+</ParamField>
+
+<ParamField path="-f, --fakefs" type="flag">
+  Proceed in rootful mode. This flag must be specified for **all** rootful operations — whether setting up the fakefs, re-jailbreaking, or reverting — regardless of whether a full or partial fakefs is used.
+</ParamField>
+
+### Fakefs Setup
+
+<ParamField path="-c, --setup-fakefs" type="flag">
+  When used with `-f`, create the new APFS volume required for rootful mode. Fails if one already exists. Supported on iOS/iPadOS 15.0+ and tvOS 18.2+ (versions that require fakefs for rootful).
+</ParamField>
+
+<ParamField path="-B, --setup-partial-fakefs" type="flag">
+  Like `-c` but creates a smaller fakefs volume, at the expense of certain rarely-written paths being read-only. **Required for 16 GB devices**, which do not have enough storage for a full fakefs. Supported on iOS/iPadOS 15.0+ and tvOS 18.2+.
+
+  Note: `-B` implies fakefs creation (equivalent to `-c` for partial fakefs), so using `-Bf` is sufficient for first-time partial fakefs setup without needing to also pass `-c`.
+</ParamField>
+
+<ParamField path="-C, --clean-fakefs" type="flag">
+  Not currently supported. This is a no-operation in the current version of `palera1n`.
+</ParamField>
+
+### Jailbreak Removal
+
+<ParamField path="--force-revert" type="flag">
+  Remove the jailbreak while keeping user data. Some jailbreak files may remain after running this command, and jailbreak app icons may persist in the home screen until the icon cache is cleared.
+
+  When used with `-f, --fakefs`, the device is first booted in rootless mode to delete the jailbreak files. Installing the jailbreak environment via the loader app is not supported when this option is combined with `-f`.
+</ParamField>
+
+### Boot and Recovery Control
+
+<ParamField path="-E, --enter-recovery" type="flag">
+  Enter recovery mode on the connected device, then exit.
+</ParamField>
+
+<ParamField path="-n, --exit-recovery" type="flag">
+  Exit recovery mode on the connected device, then exit.
+</ParamField>
+
+<ParamField path="-R, --reboot-device" type="flag">
+  Reboot the connected device in normal mode and exit.
+</ParamField>
+
+<ParamField path="-D, --dfuhelper" type="flag">
+  Run the DFU helper to guide the user through entering DFU mode, then exit without proceeding with the exploit.
+</ParamField>
+
+### PongoOS Shell
+
+<ParamField path="-p, --pongo-shell" type="flag">
+  Boot into a clean PongoOS shell and exit. No images or options are uploaded.
+</ParamField>
+
+<ParamField path="-P, --pongo-full" type="flag">
+  Like `-p`, but default images are uploaded and default options are applied before dropping to the PongoOS shell.
+</ParamField>
+
+### Boot Arguments and Overrides
+
+<ParamField path="-e, --boot-args" type="string">
+  Specify custom XNU kernel command-line arguments. During fakefs setup, `wdt=-1` is also appended automatically.
+
+  ```bash
+  palera1n -f -e "debug=0x14e serial=3"
+  ```
+</ParamField>
+
+<ParamField path="-k, --override-pongo" type="file">
+  Override the built-in PongoOS image with a custom one. Use the raw `Pongo.bin` image produced by the PongoOS build system. **Requires PongoOS 2.6.0 or later.**
+</ParamField>
+
+<ParamField path="-K, --override-kpf" type="file">
+  Override the built-in kernel patchfinder (KPF) PongoOS module. The module must support setting the root filesystem in paleinfo via the `rootfs` command. When in doubt, use the `iOS15` branch of [https://github.com/palera1n/PongoOS](https://github.com/palera1n/PongoOS) or a fork of it.
+</ParamField>
+
+<ParamField path="-o, --override-overlay" type="file">
+  Override the built-in overlay file. When the default ramdisk is used, this file is mounted onto `/cores/binpack` during boot. The default ramdisk expects the overlay to contain:
+  - An `Applications/` directory at its root
+  - A `loader.dmg` at its root
+  - A shell, SSH server, and standard command-line utilities
+
+  If these are absent, the device will not boot correctly.
+</ParamField>
+
+<ParamField path="-r, --override-ramdisk" type="file">
+  Override the built-in ramdisk. At minimum the ramdisk must contain `/cores/ploosh` and a fake dyld at `/usr/lib/dyld` containing the boot logic.
+</ParamField>
+
+<ParamField path="-i, --override-checkra1n" type="file">
+  Override the built-in checkra1n binary with a custom file at the specified path.
+</ParamField>
+
+### Debugging and Verbosity
+
+<ParamField path="-v, --debug-logging" type="flag">
+  Enable debug logging. May be repeated for extra verbosity (e.g. `-vv`).
+</ParamField>
+
+<ParamField path="-V, --verbose-boot" type="flag">
+  Boot the device in verbose mode so that boot logs are visible on screen.
+
+  <Note>
+    The `-v` XNU boot argument has no effect here because XNU boot arguments are set in PongoOS, which runs after iBoot. Use `-V` instead.
+  </Note>
+
+  <Warning>
+    On some tvOS versions, verbose boot may cause a crash and prevent the device from booting.
+  </Warning>
+</ParamField>
+
+<ParamField path="-d, --demote" type="flag">
+  Set the effective production fuse to 0, enabling hardware debugging features.
+</ParamField>
+
+<ParamField path="-T, --telnetd" type="flag">
+  Enable the TELNET daemon on port 46, on all interfaces.
+
+  <Warning>
+    There is no authentication. This is insecure and should only be used in controlled environments.
+  </Warning>
+</ParamField>
+
+<ParamField path="-s, --safe-mode" type="flag">
+  Boot into safe mode. Jailbreak daemons and early-boot executables in `/etc/rc.d` (rootful) or `/var/jb/etc/rc.d` (rootless) will not run. The loader app and the built-in SSH server remain functional, as do any jailbreak-specific apps already installed.
+</ParamField>
+
+<ParamField path="-L, --jbinit-log-to-file" type="flag">
+  Make jbinit log to `/cores/jbinit.log` instead of the standard output. The log file can be read from the sandbox while the device is jailbroken.
+</ParamField>
+
+<ParamField path="-S, --no-colors" type="flag">
+  Disable ANSI color output in the terminal. Note that external programs such as checkra1n clones may still output colors independently.
+</ParamField>
+
+### Interface Mode
+
+<ParamField path="--cli" type="flag">
+  Force CLI mode. Disables the TUI even when running in an interactive terminal. Only available on builds compiled with TUI support.
+</ParamField>
+
+<ParamField path="-t, --tui" type="flag">
+  Force the interactive terminal user interface (TUI). Only available on builds compiled with TUI support.
+</ParamField>
+
+## Environment Variables
+
+<ParamField path="TMPDIR" type="string">
+  Path to a directory for temporary files. The built-in checkra1n binary is extracted and executed from this location, so **the directory must allow execution**. Defaults to `/tmp` when not set. Has no effect when `-i, --override-checkra1n` is used.
+</ParamField>
+
+<ParamField path="USBMUXD_SOCKET_ADDRESS" type="string">
+  Override the path to the usbmuxd socket. Used by `palera1n` when detecting devices in normal mode. If unset and `/var/run/usbmuxd` does not exist, normal mode device detection will not work.
+</ParamField>
+
+<ParamField path="PALERA1N_BYPASS_PASSCODE_CHECK" type="string">
+  When set (to any value), skip the passcode check that is normally enforced for A11 devices (iPhone 8, 8 Plus, iPhone X). Useful for non-iOS use cases such as booting Linux. A warning is printed when this bypass is active.
+</ParamField>
+
+## Examples
+
+Re-jailbreak in rootless mode:
+
+```bash
+palera1n -l
+```
+
+Set up a full fakefs for rootful mode (run once; device reboots into recovery afterwards):
+
+```bash
+palera1n -fc
+```
+
+Re-jailbreak in rootful mode (after fakefs has been set up):
+
+```bash
+palera1n -f
+```
+
+Remove the rootful jailbreak (boots rootless first to delete files):
+
+```bash
+palera1n --force-revert -f
+```
+
+Remove the rootless jailbreak:
+
+```bash
+palera1n --force-revert
+```
+
+Rootful boot with verbose mode enabled:
+
+```bash
+palera1n -Vf
+```
+
+Set up a partial fakefs for rootful mode (required for 16 GB devices):
+
+```bash
+palera1n -Bf
+```
+
+Exit recovery mode:
+
+```bash
+palera1n -n
+```
+
+## Files
+
+During the jailbreak process a temporary filesystem is mounted on `/cores` as a stash for jailbreak files needed at boot time. No files are written to disk unless you use the SSH server or loader app to install additional packages.
+
+| Path | Description |
+|------|-------------|
+| `/cores` | Temporary filesystem used to stash jailbreak files during boot |
+| `/Library/LaunchDaemons` | Jailbreak-specific `launchd.plist` files on rootful |
+| `/var/jb/Library/LaunchDaemons` | Jailbreak-specific `launchd.plist` files on rootless |
+| `/etc/rc.d` | Executables run at boot before daemons launch, on rootful |
+| `/var/jb/etc/rc.d` | Executables run at boot before daemons launch, on rootless |
+
+## Post-Installation
+
+### iOS / iPadOS
+
+The palera1n loader app appears on the home screen within about 1 minute of the device booting. Open the loader app and select a package manager to install; this also bootstraps the device.
+
+A built-in SSH server runs on port **44** on loopback interfaces.
+
+### tvOS
+
+The palera1n loader app appears on the home screen immediately. Open the loader and select a package manager. A built-in SSH server runs on port **44** on all interfaces.
+
+### bridgeOS
+
+A built-in SSH server runs on port **44** on all interfaces. Bootstrapping is not currently supported.
+
+## Caveats
+
+- Fakefs takes up approximately 5–10 GB of storage and can take up to 10 minutes to create.
+- iOS 15.0 requires DER entitlements and iOS 15.1 requires hash agility in code signatures. Binaries with old code signature formats must be re-signed with a recent version of the Procursus fork of `ldid(1)`.
+- The `-f, --fakefs` flag must be specified for **all** rootful operations at all times, including re-jailbreaking and reverting.
+- Official Apple USB-C cables and some other USB-C cables cannot be used to enter DFU mode. A USB-A cable with a male USB-C to female USB-A adapter works reliably.
+- `palera1n` may crash if the host machine has non-compliant USB devices plugged in.
+- On Linux, `palera1n` will fail to initialize if no USB devices are plugged in. On Apple Silicon Macs running Linux this is particularly relevant since there are no built-in USB hubs — at least one USB device must be manually connected.
+- The checkm8 exploit may be less reliable on certain hosts such as AMD desktop CPUs or some MediaTek devices.
+
+## See Also
+
+`p1ctl(8)`, `launchd(8)`, `launchd.plist(5)`, `ldid(1)`

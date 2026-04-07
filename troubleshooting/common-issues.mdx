@@ -1,0 +1,122 @@
+---
+title: "Common Issues"
+description: "Known issues with palera1n and how to work around them."
+---
+
+## USB and Hardware Issues
+
+<Warning>
+  palera1n may crash if the host machine has non-compliant USB devices plugged
+  in. If palera1n crashes unexpectedly, try disconnecting all non-essential USB
+  peripherals before running it again.
+</Warning>
+
+### palera1n fails to initialize on Linux
+
+palera1n will fail to initialize on Linux when there are no USB devices plugged
+in. On typical PCs this is not a problem because the built-in root hubs count
+as USB devices. However, on Apple Silicon Macs running Linux there are no
+built-in USB hubs, so at least one USB device must be manually plugged in
+before launching palera1n.
+
+### USB-C cables may cause DFU mode issues
+
+Official Apple USB-C cables and some other USB-C cables cannot be used to enter
+DFU mode. This is because USB-C cables carry different accessory IDs, which can
+prevent the device from asserting its USB voltage pin and being recognized by
+the host.
+
+<Tip>
+  Use a USB-A cable. A USB-A to USB-C adapter (male USB-C to female USB-A)
+  also works. Avoid USB-C to Lightning or USB-C to USB-C cables when entering
+  DFU mode.
+</Tip>
+
+Additionally, the USB-C port on Apple Silicon Macs may require you to manually
+unplug and replug the Lightning cable after the checkm8 exploit runs. Connecting
+through a USB hub may resolve this.
+
+### palera1n will not work in virtual machines
+
+<Warning>
+  palera1n **will not work** in VirtualBox, VMware, or any other virtual
+  machine that does not support PCI passthrough. USB passthrough alone is
+  insufficient.
+</Warning>
+
+## Exploit Reliability Issues
+
+### Low success rate on AMD desktops
+
+The checkm8 exploit may work less reliably on AMD desktop CPUs (non-mobile).
+Using an AMD desktop host is not recommended. If you must use one, expect to
+retry the exploit multiple times.
+
+### Low success rate on some MediaTek devices
+
+Some MediaTek-based Linux hosts also exhibit reduced exploit reliability. If you
+are running palera1n from a device with a MediaTek SoC, anticipate a lower
+success rate.
+
+## SSH and Bootstrap Issues
+
+### Built-in SSH server inaccessible with password after rootful bootstrapping
+
+After bootstrapping in rootful mode, the built-in SSH server may not accept
+password authentication. This happens because the bootstrap uses a custom
+`crypt()` function that is not compatible with the SSH server bundled with
+palera1n.
+
+<Note>
+  The built-in SSH server runs on port 44 on loopback interfaces (iOS/iPadOS)
+  or on all interfaces (tvOS/bridgeOS). If password login fails after a rootful
+  bootstrap, use key-based authentication or connect via the loader app instead.
+</Note>
+
+## T2 / bridgeOS Issues
+
+### No DFU instructions for iBridge T2
+
+There are currently no DFU entry instructions for T2 chips (iBridge) because
+there are no known ways to connect to the T2's USB interface while macOS is
+booted on the host machine.
+
+## Caveats and Behavioural Notes
+
+### `-v` boot argument does nothing
+
+The `-v` flag is a real XNU boot argument that is interpreted by iBoot, not by
+XNU itself. Because palera1n sets boot arguments through PongoOS — which runs
+after iBoot — passing `-v` in boot arguments has no effect.
+
+<Tip>
+  Use the `-V` / `--verbose-boot` flag when running palera1n to enable verbose
+  boot output.
+</Tip>
+
+### Fakefs setup takes significant time and storage
+
+Setting up a fakefs for rootful mode requires approximately **5–10 GB** of free
+storage and can take **up to 10 minutes** to complete. On 16 GB devices, the
+partial fakefs option (`-B` / `--setup-partial-fakefs`) must be used, as the
+device does not have enough storage for a full fakefs.
+
+### iOS 15.0 and iOS 15.1 code signature requirements
+
+- **iOS 15.0** requires DER entitlements in code signatures.
+- **iOS 15.1** requires hash agility in code signatures.
+
+Binaries signed with an older format must be resigned using a recent version of
+the [Procursus fork of ldid](https://github.com/ProcursusTeam/ldid) before they
+can run on a device jailbroken with palera1n.
+
+### `-f` flag required for all rootful operations
+
+When using rootful mode, the `-f` / `--fakefs` flag must be specified every
+time you run palera1n — whether you are setting up fakefs, rejailbreaking, or
+reverting the jailbreak.
+
+### Verbose boot may crash some tvOS versions
+
+Using the `-V` / `--verbose-boot` option may cause certain tvOS versions to
+crash during boot and fail to start. This is a known stock bug.

@@ -1,0 +1,80 @@
+---
+title: "Requirements"
+description: "System and hardware requirements for running palera1n, including host computer, cable, and device prerequisites."
+---
+
+Before running palera1n, make sure your host computer, USB cable, and target device all meet the requirements below.
+
+## Host computer
+
+<CardGroup cols={2}>
+  <Card title="Linux" icon="linux">
+    Any Linux distribution is supported. Make sure `usbmuxd` is running and `/var/run/usbmuxd` exists before starting.
+  </Card>
+  <Card title="macOS" icon="apple">
+    macOS on Intel or Apple Silicon is supported. See notes below for Apple Silicon-specific caveats.
+  </Card>
+</CardGroup>
+
+<Warning>
+  **Windows is not supported.** palera1n will not run on Windows.
+</Warning>
+
+<Warning>
+  **Virtual machines are not supported.** palera1n will not work in VirtualBox, VMware, or any virtual machine that does not support PCI passthrough.
+</Warning>
+
+### Linux: usbmuxd
+
+On Linux, `usbmuxd` must be running before palera1n is started. The socket at `/var/run/usbmuxd` must exist. palera1n will fail to initialize on Linux when no USB devices are plugged in — on platforms such as Apple Silicon Macs running Linux, which have no built-in USB hubs, at least one USB device must be manually plugged in first.
+
+### macOS: Apple Silicon
+
+On Apple Silicon Macs, the USB-C port may require you to manually unplug and replug the Lightning cable after the checkm8 exploit runs. Connecting via a USB hub may help, though behavior can vary depending on the hub.
+
+### AMD CPUs
+
+<Warning>
+  AMD desktop CPUs have a very low success rate with the checkm8 exploit. Using palera1n on an AMD desktop is not recommended. AMD Mobile (laptop) CPUs are less affected.
+</Warning>
+
+## USB cable
+
+<Warning>
+  **USB-A cables are strongly recommended.** USB-C cables frequently cause issues entering DFU mode. Due to different accessory IDs on USB-C cables, the device may not be recognized because the USB voltage pin cannot be asserted correctly.
+</Warning>
+
+If you only have USB-C ports available, a **USB-A cable with a male USB-C to female USB-A adapter** works correctly. Official Apple USB-C cables and many third-party USB-C cables cannot be used to enter DFU mode reliably.
+
+## Device requirements
+
+| Requirement | Details |
+|---|---|
+| Architecture | arm64 only. arm64e (A12+) is never supported. |
+| iOS / tvOS version | 15.0 – 26.0 |
+| bridgeOS version | 5.0 – 10.0 |
+| Supported devices | See [Supported devices](/devices/supported-devices) |
+
+### A11 devices (iPhone 8, iPhone 8 Plus, iPhone X)
+
+<Warning>
+  On A11 devices, **the passcode cannot be used** while jailbroken.
+
+  - **iOS 15:** Disable the passcode before jailbreaking and keep it off while jailbroken.
+  - **iOS 16 and later:** The passcode must have been disabled since the last restore. Performing **Reset All Contents and Settings** in the Settings app counts as a restore. You may restore a backup afterward.
+</Warning>
+
+These restrictions are enforced at runtime. palera1n checks the passcode state on A11 devices (product type `iPhone10,*`) and will exit with an error if a passcode is set. The check can be bypassed by setting the `PALERA1N_BYPASS_PASSCODE_CHECK` environment variable, but this is not recommended for normal use.
+
+## Summary checklist
+
+<AccordionGroup>
+  <Accordion title="Before you start" defaultOpen={true}>
+    - [ ] Host OS is Linux or macOS (not Windows, not a VM)
+    - [ ] Using a USB-A cable (or USB-A cable with USB-C adapter)
+    - [ ] On Linux: `usbmuxd` is running and `/var/run/usbmuxd` exists
+    - [ ] Device is arm64 (A8–A11), not arm64e (A12+)
+    - [ ] Device is running iOS/iPadOS/tvOS 15.0–26.0 or bridgeOS 5.0–10.0
+    - [ ] If device is A11: passcode is disabled (and has been off since last restore on iOS 16+)
+  </Accordion>
+</AccordionGroup>

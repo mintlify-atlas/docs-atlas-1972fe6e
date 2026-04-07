@@ -1,80 +1,209 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Jailbreak your device with palera1n in a few steps."
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+Before you begin, make sure you have:
 
-### Step 1: Set up your local environment
+- A [supported device](/devices/supported-devices) running iOS/iPadOS/tvOS 15.0 or later, or bridgeOS 5.0 or later
+- A **Linux or macOS** computer with palera1n [installed](/installation)
+- A **USB-A cable** (strongly recommended — USB-C cables may cause DFU issues)
+- Your device's **passcode disabled** if applicable (see [passcode requirements](#passcode-requirements) below)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+### Passcode requirements
 
-### Step 2: Deploy your changes
+<Warning>
+  On **A11 devices** (iPhone 8, iPhone 8 Plus, iPhone X): you must disable your passcode before jailbreaking and keep it off while jailbroken.
+</Warning>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Warning>
+  On **iOS 15**: your passcode must be **off while jailbroken**.
+</Warning>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Warning>
+  On **iOS 16**: your passcode must have been **off since the last restore**. Performing **Reset All Contents and Settings** counts as a restore. You may restore from a backup after resetting.
+</Warning>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+## Connect your device
 
-### Step 3: Go live
+Plug your device into your computer using a USB-A cable. Make sure the device is powered on and unlocked.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+## Choose your jailbreak mode
+
+palera1n supports two modes. Choose one based on your needs:
+
+<CardGroup cols={2}>
+  <Card title="Rootless" icon="lock">
+    Recommended for most users. The root filesystem stays read-only. Jailbreak files live under `/var/jb`.
+  </Card>
+  <Card title="Rootful (fakefs)" icon="unlock">
+    The root filesystem is writable. Requires an extra setup step and 5–10 GB of free storage. Required for tvOS and bridgeOS.
+  </Card>
+</CardGroup>
+
+---
+
+## Rootless mode
+
+Rootless is the default and recommended mode for iOS/iPadOS.
+
+<Steps>
+  <Step title="Run palera1n in rootless mode">
+    ```bash
+    palera1n -l
+    ```
+
+    The `-l` flag (`--rootless`) tells palera1n to jailbreak in rootless mode.
+  </Step>
+  <Step title="Follow the DFU instructions">
+    palera1n will guide you through entering DFU mode. Follow the on-screen button press instructions for your specific device model.
+
+    The tool will then:
+    1. Enter recovery mode on your device
+    2. Guide you into DFU mode
+    3. Run the checkm8 bootROM exploit
+    4. Boot the device with PongoOS and the jailbreak ramdisk
+  </Step>
+  <Step title="Wait for the device to boot">
+    Your device will reboot into the jailbroken state. This may take a minute or two.
+  </Step>
+  <Step title="Install a package manager">
+    The **palera1n loader app** will appear on your home screen within about 1 minute after the device boots. If it does not appear, you can open it using [this shortcut](https://www.icloud.com/shortcuts/8cd5f489c8854ee0ab9ee38f2e62f87d).
+
+    Open the loader app and select a package manager to install. This will also bootstrap your device.
+  </Step>
+</Steps>
+
+<Note>
+  To re-jailbreak after a reboot, run `palera1n -l` again. Because palera1n is semi-tethered, you must re-run it after every device restart.
+</Note>
+
+---
+
+## Rootful mode
+
+Rootful mode requires two commands: one to set up the fakefs APFS volume, and one to jailbreak.
+
+<Warning>
+  Fakefs setup takes up **5–10 GB** of storage and can take up to **10 minutes**. It only needs to be done once.
+</Warning>
+
+<Warning>
+  On **16 GB devices**, you must use `palera1n -Bf` instead of `palera1n -fc` / `palera1n -f` to create a partial fakefs, as these devices lack sufficient storage for a full fakefs.
+</Warning>
+
+### First-time setup
+
+<Steps>
+  <Step title="Set up the fakefs (first time only)">
+    Run the following command to create the new APFS volume needed for rootful mode:
+
+    ```bash
+    palera1n -fc
+    ```
+
+    - `-f` (`--fakefs`) enables rootful mode
+    - `-c` (`--setup-fakefs`) creates the new APFS volume
+
+    Follow the on-screen DFU instructions when prompted. After fakefs creation is complete, the device will reboot into recovery mode.
+
+    <Info>
+      This command will fail if a fakefs volume already exists. You only need to run `-fc` once per device.
+    </Info>
+  </Step>
+  <Step title="Jailbreak in rootful mode">
+    Once the device is in recovery mode after the previous step, run:
+
+    ```bash
+    palera1n -f
+    ```
+
+    palera1n will guide your device through the exploit and boot it in rootful mode.
+  </Step>
+  <Step title="Install a package manager">
+    The **palera1n loader app** will appear on your home screen. Open it and select a package manager to install.
+  </Step>
+</Steps>
+
+### Re-jailbreaking after a reboot
+
+After every reboot, run:
+
+```bash
+palera1n -f
+```
+
+The `-f` flag must always be specified when working with rootful mode — for re-jailbreaking, reverting, or any other operation.
+
+---
+
+## What happens during the process
+
+When you run palera1n, the following sequence occurs:
+
+1. **Recovery mode** — palera1n instructs the device to enter recovery mode.
+2. **DFU mode** — you are guided through entering DFU (Device Firmware Upgrade) mode using button combinations.
+3. **checkm8 exploit** — palera1n runs the checkm8 bootROM exploit via the `checkra1n` component.
+4. **PongoOS** — the device boots into PongoOS, a custom pre-boot environment.
+5. **Kernel patchfinder (KPF)** — the KPF patches the XNU kernel for jailbreak functionality.
+6. **Ramdisk and overlay** — jailbreak files are loaded from a temporary ramdisk and overlay.
+7. **Device boot** — the device boots into iOS/iPadOS with the jailbreak active.
+
+## After jailbreaking
+
+- The **palera1n loader app** appears on the home screen (allow up to 1 minute).
+- A **built-in SSH server** runs on port `44` on loopback interfaces (iOS/iPadOS) or all interfaces (tvOS/bridgeOS).
+- On bridgeOS, bootstrapping is not currently supported.
+
+## Remove the jailbreak
+
+To remove the jailbreak in rootless mode:
+
+```bash
+palera1n --force-revert
+```
+
+To remove the jailbreak in rootful mode:
+
+```bash
+palera1n --force-revert -f
+```
+
+<Info>
+  Some jailbreak files may remain after reverting. Jailbreak app icons may persist on the home screen for a while until the icon cache is cleared.
+</Info>
+
+## Utility commands
+
+| Command | Description |
+|---|---|
+| `palera1n -l` | Jailbreak in rootless mode |
+| `palera1n -fc` | Set up fakefs for rootful mode (first time) |
+| `palera1n -f` | Jailbreak or re-jailbreak in rootful mode |
+| `palera1n -Bf` | Set up partial fakefs for rootful (16 GB devices) |
+| `palera1n -n` | Exit recovery mode |
+| `palera1n -E` | Enter recovery mode |
+| `palera1n -R` | Reboot device in normal mode |
+| `palera1n -I` | Print info about the connected device |
+| `palera1n --force-revert` | Remove jailbreak (rootless) |
+| `palera1n --force-revert -f` | Remove jailbreak (rootful) |
+| `palera1n --version` | Print palera1n version |
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Rootless vs rootful" icon="code-branch" href="/jailbreaking/rootless">
+    Learn more about the differences between the two jailbreak modes.
+  </Card>
+  <Card title="CLI reference" icon="code" href="/reference/palera1n">
+    See all available flags and options.
+  </Card>
+  <Card title="Common issues" icon="triangle-exclamation" href="/troubleshooting/common-issues">
+    Solutions for problems you may encounter.
+  </Card>
+  <Card title="Post-install" icon="circle-check" href="/jailbreaking/post-install">
+    What to do after your device is jailbroken.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

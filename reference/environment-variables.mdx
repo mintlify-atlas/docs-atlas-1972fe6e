@@ -1,0 +1,68 @@
+---
+title: "Environment Variables"
+description: "Environment variables recognized by palera1n and p1ctl that control runtime behavior."
+---
+
+## Overview
+
+`palera1n` and its components recognize a small set of environment variables that adjust runtime behavior without requiring command-line flags. These are consulted at startup and take effect for the duration of the session.
+
+## Variables
+
+<ParamField path="TMPDIR" type="string">
+  Path to a directory used for temporary files.
+
+  When the `-i, --override-checkra1n` option is **not** used, `palera1n` extracts the built-in checkra1n binary and executes it from this directory. The directory must therefore permit execution (i.e. not be mounted `noexec`).
+
+  When `TMPDIR` is not set, `palera1n` falls back to `/tmp`.
+
+  ```bash
+  TMPDIR=/var/tmp palera1n -l
+  ```
+
+  <Warning>
+    If the directory pointed to by `TMPDIR` is mounted with the `noexec` flag, `palera1n` will fail to execute the extracted checkra1n binary. Use a directory on a filesystem that allows execution, or use `-i` to supply a pre-extracted checkra1n binary.
+  </Warning>
+</ParamField>
+
+<ParamField path="USBMUXD_SOCKET_ADDRESS" type="string">
+  Override the path to the usbmuxd Unix domain socket.
+
+  `palera1n` uses usbmuxd to detect devices in normal mode. By default, it expects the socket at `/var/run/usbmuxd`. If the socket lives at a different path (for example in custom or non-standard usbmuxd installations), set this variable to the correct path.
+
+  If this variable is not set and `/var/run/usbmuxd` does not exist, `palera1n` will emit a warning:
+
+  ```
+  [!] /var/run/usbmuxd not found, normal mode device detection will not work.
+  ```
+
+  Normal mode detection will be unavailable in that case, though recovery and DFU mode detection via libirecovery will still function.
+
+  ```bash
+  USBMUXD_SOCKET_ADDRESS=/run/usbmuxd palera1n -l
+  ```
+</ParamField>
+
+<ParamField path="PALERA1N_BYPASS_PASSCODE_CHECK" type="string">
+  When set to any non-empty value, skip the passcode check that is normally enforced for A11 devices (iPhone 8, iPhone 8 Plus, iPhone X — chip ID `0x8010` variant or `0x8015`).
+
+  Normally, `palera1n` refuses to proceed if a passcode is detected on an A11 device, because the checkm8 exploit is incompatible with passcode use on that chip. This variable disables that guard.
+
+  When the bypass is active, `palera1n` prints a warning:
+
+  ```
+  [WARNING] Bypassed passcode check
+  ```
+
+  <Warning>
+    This variable is intended for advanced use cases such as booting Linux or other non-iOS operating systems, **not** for normal iOS jailbreaking. On A11 devices running iOS, the passcode must be disabled for the jailbreak to function correctly regardless of this setting. Using this bypass for normal jailbreaking may result in an unusable device state.
+  </Warning>
+
+  ```bash
+  PALERA1N_BYPASS_PASSCODE_CHECK=1 palera1n -l
+  ```
+</ParamField>
+
+## See Also
+
+`palera1n(1)`, `p1ctl(8)`

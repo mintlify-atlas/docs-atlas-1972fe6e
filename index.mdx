@@ -1,97 +1,74 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "palera1n"
+description: "Semi-tethered checkm8 jailbreak for A8–A11 and T2 devices on iOS/iPadOS/tvOS 15.0+, bridgeOS 5.0 and higher."
 ---
 
-## Setting up
+palera1n is an open-source jailbreak tool that exploits the **checkm8** bootROM vulnerability to jailbreak arm64 (A8 through A11) iOS/iPadOS/tvOS devices and Apple T2 Macs. It supports both **rootless** and **rootful** jailbreak modes and runs from a Linux or macOS computer.
 
-Get your documentation site up and running in minutes.
+<Warning>
+  palera1n is semi-tethered. After a device reboot, you must re-run palera1n on your computer to re-enter the jailbroken state. The device will still boot normally without it.
+</Warning>
 
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
+## Get started
 
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Download and install palera1n on your Linux or macOS computer.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Jailbreak your device in a few steps with the step-by-step guide.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Supported devices" icon="mobile" href="/devices/supported-devices">
+    Check if your iPhone, iPad, iPod, Apple TV, or T2 Mac is supported.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Rootless vs rootful" icon="code-branch" href="/jailbreaking/rootless">
+    Understand the difference between jailbreak modes before you start.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Jailbreak modes
 
-Everything you need to create world-class documentation.
+palera1n offers two jailbreak modes to suit your needs:
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Rootless" icon="lock" href="/jailbreaking/rootless">
+    The default mode. The root filesystem (`/`) stays read-only. Jailbreak files are stored under `/var/jb`. Supported on iOS/iPadOS only.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Rootful (fakefs)" icon="unlock" href="/jailbreaking/rootful">
+    A writable root filesystem backed by a new APFS volume. Required for tvOS and bridgeOS. Takes 5–10 GB of storage to set up.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+</CardGroup>
 
-## Need inspiration?
+## Key features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="checkm8 exploit" icon="bolt">
+    Leverages the hardware-level bootROM exploit — unpatchable by software updates.
+  </Card>
+  <Card title="Wide device support" icon="layer-group">
+    Supports A8 through A11 iPhones, iPads, iPods, Apple TVs, and Apple T2 Macs.
+  </Card>
+  <Card title="DFU helper" icon="circle-info">
+    Built-in guided DFU mode entry with on-screen button press instructions.
+  </Card>
+  <Card title="PongoOS shell" icon="terminal">
+    Advanced users can drop into a PongoOS shell for low-level debugging and customization.
+  </Card>
+</CardGroup>
+
+## Troubleshooting
+
+<CardGroup cols={2}>
+  <Card title="Common issues" icon="triangle-exclamation" href="/troubleshooting/common-issues">
+    Solutions for the most frequently encountered problems.
+  </Card>
+  <Card title="Recovery mode help" icon="arrow-rotate-left" href="/troubleshooting/recovery">
+    Stuck in recovery? Learn how to exit and recover your device.
+  </Card>
+  <Card title="FAQ" icon="circle-question" href="/troubleshooting/faq">
+    Answers to frequently asked questions about palera1n.
+  </Card>
+  <Card title="CLI reference" icon="code" href="/reference/palera1n">
+    Complete reference for all palera1n flags and options.
+  </Card>
+</CardGroup>

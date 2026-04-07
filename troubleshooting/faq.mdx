@@ -1,0 +1,151 @@
+---
+title: "FAQ"
+description: "Frequently asked questions about palera1n."
+---
+
+<AccordionGroup>
+  <Accordion title="Is my device supported?">
+    palera1n supports arm64 (not arm64e) devices on iOS/iPadOS/tvOS 15.0 and
+    later, as well as bridgeOS 5.0 and later. This covers A8 through A11
+    chipsets (iPhone 6s through iPhone X, various iPads, iPod Touch 7th gen,
+    Apple TV HD, Apple TV 4K 1st gen) and Apple T2 Macs.
+
+    arm64e devices (A12 and later) will never be supported. See the dedicated
+    supported devices page for the full list.
+  </Accordion>
+
+  <Accordion title="What's the difference between rootless and rootful?">
+    palera1n offers two jailbreak modes:
+
+    - **Rootless** (`-l`): The root filesystem (`/`) cannot be written to.
+      Jailbreak files are stored under `/var/jb`. This is the lighter-weight
+      option and is supported on iOS/iPadOS only.
+    - **Rootful** (`-f`): The root filesystem is writable. On iOS/iPadOS 15.0
+      and later (and tvOS 18.2 and later), this is achieved by creating a
+      separate APFS volume (fakefs) that is mounted as `/`. Rootful requires
+      5–10 GB of free storage and the `-f` flag must be passed every time you
+      run palera1n.
+
+    tvOS and bridgeOS support rootful mode only.
+  </Accordion>
+
+  <Accordion title="Is palera1n permanent / untethered?">
+    No. palera1n is **semi-tethered**. Due to the nature of the checkm8
+    bootROM exploit, the jailbreak does not persist across reboots. After any
+    reboot, the device will boot into a normal, unjailbroken state. You must
+    run palera1n again to re-enter the jailbroken state. The device can still
+    boot without a computer; it simply will not be jailbroken until palera1n
+    is run again.
+  </Accordion>
+
+  <Accordion title="Will jailbreaking void my warranty?">
+    Apple's warranty and AppleCare terms do not cover damage caused by
+    unauthorized software modifications, which includes jailbreaking. However,
+    because palera1n is semi-tethered and does not permanently modify the
+    system firmware, a factory restore via iTunes or Finder will return the
+    device to a stock state. The palera1n team is not responsible for any data
+    loss or damage to your device.
+  </Accordion>
+
+  <Accordion title="Can I update iOS while jailbroken?">
+    It is strongly recommended that you **do not** perform an OTA update while
+    jailbroken. OTA updates can conflict with jailbreak modifications and may
+    result in a broken update or device issues. Revert the jailbreak first
+    using `--force-revert`, restore to a stock state, and then update through
+    iTunes, Finder, or OTA on a clean device.
+  </Accordion>
+
+  <Accordion title="My device won't enter DFU mode — what do I do?">
+    A few things to check:
+
+    - **Use a USB-A cable.** Official Apple USB-C cables and many third-party
+      USB-C cables cannot be used to enter DFU mode. A USB-A to Lightning cable,
+      or a USB-A cable with a male USB-C to female USB-A adapter, is recommended.
+    - **Use the DFU helper.** Run `palera1n -D` to launch the built-in DFU
+      helper, which will guide you through the button sequence for your specific
+      device.
+    - **For devices with a Home button:** Hold Home + Power for at least
+      10 seconds until the screen goes black, then release Power while
+      continuing to hold Home.
+    - **For Face ID devices:** Press and release Volume Up, press and release
+      Volume Down, then hold the Side button until the screen goes black.
+  </Accordion>
+
+  <Accordion title="The loader app isn't appearing after jailbreak">
+    The palera1n loader app can take **up to 1 minute** to appear on the
+    home screen after the device has booted into the jailbroken state. If it
+    does not appear after waiting, you can open it directly using this shortcut:
+
+    `https://www.icloud.com/shortcuts/8cd5f489c8854ee0ab9ee38f2e62f87d`
+
+    Open the loader app, then select a package manager to install and bootstrap
+    your device.
+  </Accordion>
+
+  <Accordion title="Can I use palera1n on Windows?">
+    No. palera1n requires a **Linux or macOS** computer. Windows is not
+    supported. Virtual machines running on Windows are also unsupported unless
+    the VM has full PCI passthrough for the USB controller (which rules out
+    most consumer hypervisors such as VirtualBox and VMware with standard
+    USB passthrough).
+  </Accordion>
+
+  <Accordion title="Does palera1n work with VMs?">
+    palera1n will **not work** in VirtualBox, VMware, or any virtual machine
+    that does not support PCI passthrough. Standard USB passthrough is
+    insufficient for the checkm8 exploit to function correctly. You must run
+    palera1n on a native Linux or macOS installation.
+  </Accordion>
+
+  <Accordion title="What is PongoOS?">
+    [PongoOS](https://github.com/palera1n/PongoOS) is a pre-boot environment
+    that palera1n loads onto the device using the checkm8 exploit, before the
+    normal iOS kernel boots. PongoOS is used to load the kernel patchfinder
+    (KPF), apply patches to the XNU kernel, and set up the environment needed
+    for the jailbreak. You can also interact with PongoOS directly using the
+    `-p` (PongoOS shell) or `-P` (PongoOS shell with default images loaded)
+    flags.
+  </Accordion>
+
+  <Accordion title="What is checkm8?">
+    checkm8 is a permanent, unpatchable bootROM exploit affecting Apple devices
+    with A5 through A11 chipsets. Because the vulnerability exists in read-only
+    memory (the bootROM), Apple cannot fix it with a software update. palera1n
+    uses checkm8 as its entry point to load PongoOS and ultimately jailbreak
+    the device. The exploit is run on the host computer, not on the device
+    itself, which is why a computer is required every time the device reboots.
+  </Accordion>
+
+  <Accordion title="Why doesn't palera1n support A12+ (arm64e)?">
+    The checkm8 bootROM exploit only affects devices up to A11 (arm64). A12
+    and newer chips use the arm64e architecture and contain a different bootROM
+    with no known equivalent vulnerability. As stated in the palera1n man page,
+    arm64e devices will **never** be supported.
+  </Accordion>
+
+  <Accordion title="Is palera1n safe to use?">
+    palera1n is an open-source project with a public codebase. The palera1n
+    team does not accept responsibility for data loss or device damage — users
+    should back up their device before jailbreaking. Because the jailbreak is
+    semi-tethered and does not permanently alter firmware, a full restore via
+    iTunes or Finder removes all jailbreak modifications.
+
+    On **A11 devices** (iPhone 8, iPhone 8 Plus, iPhone X), the passcode must
+    be disabled while jailbroken. On **iOS 16**, the passcode must have been
+    off since the last restore (or Reset All Contents and Settings) before
+    jailbreaking.
+  </Accordion>
+
+  <Accordion title="How do I report a bug?">
+    When filing a bug report, include the following information:
+
+    - Device model (iPhone, iPad, iPod, Apple TV)
+    - iOS/iPadOS/tvOS version
+    - Whether a passcode is enabled
+    - Verbose output from palera1n (run with `-Vv`)
+    - Panic logs if the device panicked (latest `panic-full` log from the device)
+
+    Open an issue at:
+    [https://github.com/palera1n/palera1n/issues/new/choose](https://github.com/palera1n/palera1n/issues/new/choose)
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,121 @@
+---
+title: "Supported devices"
+description: "Complete list of devices supported by palera1n. Covers A8 through A11 iPhones, iPads, iPod Touch, Apple TV, and Apple T2 Macs."
+---
+
+palera1n supports arm64 devices — A8 through A11 — running iOS/iPadOS/tvOS 15.0 through 26.0, or bridgeOS 5.0 through 10.0. arm64e (A12 and later) is explicitly never supported.
+
+<Warning>
+  arm64e devices (A12 and later, including all Face ID iPhones from iPhone XS onwards) will **never** be supported. palera1n relies on the checkm8 bootROM exploit, which does not affect A12+.
+</Warning>
+
+## iOS and iPadOS devices
+
+<Tabs>
+  <Tab title="iPhones">
+    | Device | Chip |
+    |---|---|
+    | iPhone 6s | A9 |
+    | iPhone 6s Plus | A9 |
+    | iPhone SE (2016) | A9 |
+    | iPhone 7 | A10 Fusion |
+    | iPhone 7 Plus | A10 Fusion |
+    | iPhone 8 | A11 Bionic |
+    | iPhone 8 Plus | A11 Bionic |
+    | iPhone X | A11 Bionic |
+
+    <Note>
+      iPhone 8, iPhone 8 Plus, and iPhone X are A11 devices. **The passcode must be disabled** while in the jailbroken state. On iOS 16, the passcode must have been off since the last restore — performing **Reset All Contents and Settings** in the Settings app counts as a restore. A backup may be used after resetting.
+    </Note>
+  </Tab>
+  <Tab title="iPads">
+    | Device | Chip |
+    |---|---|
+    | iPad mini 4 | A8 |
+    | iPad Air 2 | A8X |
+    | iPad (5th generation) | A9 |
+    | iPad (6th generation) | A10 Fusion |
+    | iPad (7th generation) | A10 Fusion |
+    | iPad Pro (9.7") | A9X |
+    | iPad Pro (12.9") (1st generation) | A9X |
+    | iPad Pro (10.5") | A10X Fusion |
+    | iPad Pro (12.9") (2nd generation) | A10X Fusion |
+  </Tab>
+  <Tab title="iPod Touch">
+    | Device | Chip |
+    |---|---|
+    | iPod Touch (7th generation) | A10 Fusion |
+  </Tab>
+</Tabs>
+
+## Apple TV
+
+| Device | Chip |
+|---|---|
+| Apple TV HD | A8 |
+| Apple TV 4K (1st generation) | A10X Fusion |
+
+<Info>
+  Apple TV HD and Apple TV 4K (1st generation) run tvOS. Only rootful mode is supported on tvOS.
+</Info>
+
+## Apple T2 Macs (bridgeOS)
+
+T2 Macs run bridgeOS on a dedicated Apple T2 security chip. palera1n targets the T2 chip itself, not macOS. Only rootful mode is supported, and bootstrapping is not currently available on bridgeOS.
+
+<Warning>
+  There are no known DFU instructions for T2 devices, as there is no documented way to access the T2's USB interface while macOS is running.
+</Warning>
+
+<AccordionGroup>
+  <Accordion title="iMac">
+    | Model identifier |
+    |---|
+    | Apple T2 iMac20,1 |
+    | Apple T2 iMac20,2 |
+  </Accordion>
+  <Accordion title="MacBook Air">
+    | Model identifier |
+    |---|
+    | Apple T2 MacBookAir8,1 |
+    | Apple T2 MacBookAir8,2 |
+    | Apple T2 MacBookAir9,1 |
+  </Accordion>
+  <Accordion title="MacBook Pro">
+    | Model identifier |
+    |---|
+    | Apple T2 MacBookPro15,1 |
+    | Apple T2 MacBookPro15,2 |
+    | Apple T2 MacBookPro15,3 |
+    | Apple T2 MacBookPro15,4 |
+    | Apple T2 MacBookPro16,1 |
+    | Apple T2 MacBookPro16,2 |
+    | Apple T2 MacBookPro16,3 |
+    | Apple T2 MacBookPro16,4 |
+  </Accordion>
+  <Accordion title="iMac Pro, Mac mini, Mac Pro">
+    | Model identifier |
+    |---|
+    | Apple T2 iMacPro1,1 |
+    | Apple T2 Macmini8,1 |
+    | Apple T2 MacPro7,1 |
+  </Accordion>
+  <Accordion title="Unknown model (iBridge identifiers)">
+    | iBridge identifier |
+    |---|
+    | iBridge2,11 |
+    | iBridge2,13 |
+  </Accordion>
+</AccordionGroup>
+
+## iOS version support range
+
+| OS | Minimum | Maximum |
+|---|---|---|
+| iOS / iPadOS | 15.0 | 26.0 |
+| tvOS | 15.0 | 26.0 |
+| bridgeOS | 5.0 | 10.0 |
+
+<Note>
+  The A8 HomePod (Darwin 21 and above) is currently unsupported, though support could theoretically be added in the future.
+</Note>

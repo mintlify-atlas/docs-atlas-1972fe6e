@@ -1,0 +1,118 @@
+---
+title: "Override files"
+description: "Replace palera1n's built-in ramdisk, KPF, overlay, PongoOS image, or checkra1n binary with your own files."
+---
+
+palera1n embeds several binary files at build time: a PongoOS image, a kernel patchfinder (KPF) module, a ramdisk, an overlay (binpack), and the checkra1n binary. Each of these can be replaced at runtime by passing the corresponding flag on the command line. This is useful for custom bootstrap development, modified KPF testing, and development workflows where you do not want to rebuild palera1n itself.
+
+## How override files work
+
+When an override flag is provided, palera1n calls `override_file()` (`src/override_file.c`) to memory-map your file and swap it in place of the built-in pointer. The `override_file_t` struct that tracks the override is defined in `include/palerain.h`:
+
+```c
+typedef struct {
+    uint32_t magic;        /* 0xd803b376 */
+    unsigned char* ptr;    /* pointer to the override file in memory */
+    uint32_t len;          /* length of override file */
+    unsigned char* orig_ptr; /* pointer to the overridden file */
+    uint32_t orig_len;     /* length of the overridden file */
+    int fd;                /* file descriptor of the override file */
+} override_file_t;
+```
+
+The `magic` field is set to `OVERRIDE_MAGIC` (`0xd803b376`) when an override is active. palera1n checks this value internally to distinguish overridden files from built-in ones.
+
+## Override options
+
+### `-k` / `--override-pongo` — PongoOS image
+
+```bash
+palera1n -k /path/to/Pongo.bin
+```
+
+Replaces the built-in PongoOS image. The file to supply is `Pongo.bin`, the raw binary produced when building PongoOS. PongoOS 2.6.0 or later is required.
+
+### `-K` / `--override-kpf` — Kernel patchfinder
+
+```bash
+palera1n -K /path/to/custom.kpf
+```
+
+Replaces the built-in KPF PongoOS module. The custom module must implement the `rootfs` PongoOS command to set the root filesystem path in `paleinfo`. If you are unsure of the required interface, base your work on the `palera1n/PongoOS` repository (`iOS15` branch) or a fork of it.
+
+<Warning>
+  A custom KPF that does not implement the `rootfs` command will cause the jailbreak to fail. Verify your KPF exposes this command before using it in production.
+</Warning>
+
+### `-r` / `--override-ramdisk` — Ramdisk
+
+```bash
+palera1n -r /path/to/ramdisk.dmg
+```
+
+Replaces the built-in ramdisk image. The custom ramdisk must at minimum contain:
+
+- `/cores/ploosh` — the jailbreak init binary
+- `/usr/lib/dyld` — a fake dyld where the main jbinit logic lives
+
+<Note>
+  The ramdisk is uploaded to PongoOS and mounted before XNU boots. If your ramdisk is missing `/cores/ploosh` or the fake dyld, the device will not boot into the jailbroken state.
+</Note>
+
+### `-o` / `--override-overlay` — Overlay (binpack)
+
+```bash
+palera1n -o /path/to/binpack.dmg
+```
+
+Replaces the built-in overlay file. The overlay is mounted on `/cores/binpack` at boot when the default ramdisk is in use. The default ramdisk expects the overlay to contain:
+
+| Path | Purpose |
+|---|---|
+| `Applications/` | Jailbreak apps, including the loader app |
+| `loader.dmg` | Loader disk image at the root of the overlay |
+| Shell binary | Interactive shell for SSH sessions |
+| SSH server | Built-in SSH server (port 44) |
+| Command-line utilities | Tools available after bootstrap |
+
+<Warning>
+  If you supply a custom overlay that is missing the `Applications/` folder or `loader.dmg`, the device will not boot correctly when using the default ramdisk. Ensure your overlay contains both.
+</Warning>
+
+### `-i` / `--override-checkra1n` — checkra1n binary
+
+```bash
+palera1n -i /path/to/checkra1n
+```
+
+Replaces the built-in checkra1n binary that palera1n extracts to `TMPDIR` (defaulting to `/tmp`) and executes to perform the checkm8 exploit and load PongoOS. Use this to supply a specific checkra1n version or a compatible clone.
+
+<Note>
+  Without `-i`, palera1n extracts its built-in checkra1n to `TMPDIR` and runs it from there. The directory must allow execution. Set the `TMPDIR` environment variable if the default `/tmp` is not suitable.
+</Note>
+
+## Combining overrides
+
+Override flags are independent and can be combined freely:
+
+```bash
+# Custom KPF with custom overlay, drop to full PongoOS shell to verify
+palera1n -K /path/to/custom.kpf -o /path/to/binpack.dmg -P
+```
+
+## Use cases
+
+<CardGroup cols={2}>
+  <Card title="Custom bootstrap" icon="box-archive">
+    Supply a custom overlay with `-o` to replace the default binpack and ship a different set of command-line utilities or a different loader app.
+  </Card>
+  <Card title="KPF development" icon="code">
+    Iterate on kernel patches by overriding the KPF with `-K` without needing to rebuild or redistribute palera1n itself.
+  </Card>
+  <Card title="Ramdisk experimentation" icon="floppy-disk">
+    Replace the ramdisk with `-r` to test alternative jbinit implementations or early-boot logic, provided the minimum required files are present.
+  </Card>
+  <Card title="Reproducible builds" icon="rotate">
+    Pin a specific PongoOS version with `-k` or a specific checkra1n binary with `-i` to produce a deterministic jailbreak environment across machines.
+  </Card>
+</CardGroup>

@@ -1,0 +1,173 @@
+---
+title: "p1ctl"
+description: "Complete CLI reference for p1ctl — command-line access to the palera1n loader and launchd hook."
+---
+
+## Synopsis
+
+```bash
+p1ctl <subcommand> [options] [arguments]
+```
+
+## Description
+
+`p1ctl` provides a command-line interface to the graphical palera1n loader. It interfaces with both the palera1n daemon and palera1n's launchd hook.
+
+## Subcommands
+
+### bootstrap
+
+```bash
+p1ctl bootstrap [-s] [-S password] <bootstrap-file>
+```
+
+Deploy a bootstrap from a zstd-compressed tarball. The bootstrap file must match the jailbreak type (rootful or rootless) currently in use.
+
+By default, a new password for the `mobile` user is prompted for interactively.
+
+<ParamField path="-s" type="flag">
+  Skip the password prompt. The mobile user password is not changed.
+</ParamField>
+
+<ParamField path="-S password" type="string">
+  Set the mobile user password to the specified value without prompting.
+</ParamField>
+
+<ParamField path="bootstrap-file" type="string" required>
+  Path to the zstd-compressed tarball containing the bootstrap.
+</ParamField>
+
+<Note>
+  Unlike the graphical palera1n loader, this command **only deploys the bootstrap itself**. It does not add additional repositories or install additional packages.
+</Note>
+
+---
+
+### exitsafe
+
+```bash
+p1ctl exitsafe
+```
+
+Exit palera1n safe mode and trigger a userspace reboot. This command succeeds even if the device is not currently in safe mode — a userspace reboot is still triggered in that case.
+
+<Note>
+  Many tweak injection packages implement their own safe mode mechanism. `p1ctl exitsafe` does not recognize or control those safe modes.
+</Note>
+
+---
+
+### help
+
+```bash
+p1ctl help [subcommand]
+```
+
+Print help text. If a subcommand name is provided, print help specific to that subcommand.
+
+<ParamField path="subcommand" type="string">
+  Optional. The name of the subcommand to get help for.
+</ParamField>
+
+---
+
+### kbase
+
+```bash
+p1ctl kbase
+```
+
+Print the kernel base address as a hexadecimal value.
+
+Example output:
+
+```
+0xfffffff007004000
+```
+
+---
+
+### kslide
+
+```bash
+p1ctl kslide
+```
+
+Print the kernel ASLR slide as a hexadecimal value.
+
+Example output:
+
+```
+0x7004000
+```
+
+---
+
+### palera1n_flags
+
+```bash
+p1ctl palera1n_flags [-d] [-s]
+```
+
+Print the palera1n flags. These flags encode the options passed to `palera1n(1)` as well as hints set by PongoOS for the palera1n userspace stack. By default, the flags are printed as a single hexadecimal integer.
+
+<ParamField path="-d" type="flag">
+  Read the flags from the ramdisk block device directly, instead of querying the palera1n daemon. Useful when the daemon is not running.
+</ParamField>
+
+<ParamField path="-s" type="flag">
+  Print a string representation of the flags. Each active flag is printed on its own line. Flag names always start with `palerain_option_`. Unknown flags are represented as `palerain_option_undefined`.
+
+  Example output:
+  ```
+  palerain_option_rootless
+  palerain_option_ssv
+  palerain_option_bind_mount
+  palerain_option_overlay
+  palerain_option_cli
+  ```
+</ParamField>
+
+See the [Palera1n Flags](/reference/flags) reference for the full list of flag names and their meanings.
+
+---
+
+### reboot-userspace
+
+```bash
+p1ctl reboot-userspace
+```
+
+Unmount `/Developer` if it is currently mounted, then reboot the userspace.
+
+This command exists because a plain userspace reboot (e.g. via `launchctl reboot userspace`) breaks the `/Developer` mount that Xcode uses for on-device debugging. `palera1n` also hooks the `reboot3(3)` call so that userspace reboots triggered through `launchctl(1)` do not break the `/Developer` mount.
+
+---
+
+### reload
+
+```bash
+p1ctl reload
+```
+
+Cause the palera1n launchd hook to re-probe the environment and update its internal state. This affects the environment variables injected into new processes. Typically used after bootstrapping or reverting an install to ensure the hook reflects the new state.
+
+---
+
+### revert-install
+
+```bash
+p1ctl revert-install
+```
+
+Remove jailbreak files from the device.
+
+<Warning>
+  This command is **not supported on rootful with fakefs**. On rootful with fakefs, use `palera1n --force-revert -f` from your computer instead.
+
+  On rootful with realfs, the device will reboot automatically after this command is issued.
+</Warning>
+
+## See Also
+
+`palera1n(1)`

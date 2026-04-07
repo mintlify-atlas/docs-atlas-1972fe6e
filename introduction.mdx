@@ -1,0 +1,105 @@
+---
+title: "Introduction"
+description: "palera1n is a semi-tethered checkm8 jailbreak for arm64 A8–A11 and T2 devices running iOS/iPadOS/tvOS 15.0+, bridgeOS 5.0+."
+---
+
+## What is palera1n?
+
+palera1n is an open-source jailbreak tool for arm64 iOS, iPadOS, tvOS, and bridgeOS devices. It exploits the **checkm8** vulnerability — a hardware-level bootROM exploit that cannot be patched by software updates — to gain privileged access to the device.
+
+palera1n version 2.2.1 supports devices with A8 through A11 chips, as well as Apple T2 Macs.
+
+<Note>
+  arm64e devices (A12 and later) are **not** supported and will never be supported. This is a fundamental limitation of the checkm8 exploit.
+</Note>
+
+## Supported platforms
+
+palera1n supports the following operating system versions:
+
+| Platform | Supported versions |
+|---|---|
+| iOS / iPadOS | 15.0 – 26.0 |
+| tvOS | 15.0 – 26.0 |
+| bridgeOS | 5.0 – 10.0 |
+
+### Supported devices
+
+**iPhones**
+
+- iPhone 6s, iPhone 6s Plus
+- iPhone SE (2016)
+- iPhone 7, iPhone 7 Plus
+- iPhone 8, iPhone 8 Plus
+- iPhone X
+
+**iPads**
+
+- iPad mini 4
+- iPad Air 2
+- iPad (5th, 6th, 7th generation)
+- iPad Pro 9.7", iPad Pro 10.5"
+- iPad Pro 12.9" (1st and 2nd generation)
+
+**iPod**
+
+- iPod Touch (7th generation)
+
+**Apple TV**
+
+- Apple TV HD
+- Apple TV 4K (1st generation)
+
+<Accordion title="Apple T2 devices (click to expand)">
+  palera1n supports a range of Apple T2 Macs, including iMac, MacBook Air, MacBook Pro, Mac mini, Mac Pro, and iMacPro models with the T2 chip. See the [full T2 device list](/devices/supported-devices#apple-t2-macs-bridgeos).
+</Accordion>
+
+## Jailbreak modes
+
+palera1n provides two jailbreak modes:
+
+<CardGroup cols={2}>
+  <Card title="Rootless" icon="lock">
+    The root filesystem (`/`) stays read-only. Jailbreak files are stored under `/var/jb`. This is the default and recommended mode for iOS/iPadOS users.
+  </Card>
+  <Card title="Rootful (fakefs)" icon="unlock">
+    A new APFS volume is created, making `/` writable. Required for tvOS and bridgeOS. Takes 5–10 GB of storage and up to 10 minutes to set up.
+  </Card>
+</CardGroup>
+
+Rootless mode is supported on iOS/iPadOS only. Rootful mode is required for tvOS and bridgeOS. On iOS/iPadOS 15.0 and later, rootful uses a separate APFS volume (fakefs) so the system volume is not modified directly.
+
+## Why semi-tethered?
+
+palera1n is **semi-tethered** because of the nature of the checkm8 exploit. checkm8 is a bootROM exploit, meaning it runs at the very first stage of boot before the operating system loads. The exploit is not persistent — it must be re-applied every time the device restarts.
+
+This means:
+
+- After a reboot, you must connect your device to a computer and run `palera1n` again to re-enter the jailbroken state.
+- The device **will still boot normally** without running palera1n again. It simply boots into the non-jailbroken state.
+
+## Key limitations
+
+<Warning>
+  On **A11 devices** (iPhone 8, iPhone 8 Plus, iPhone X), the passcode **cannot be used** while jailbroken.
+</Warning>
+
+<Warning>
+  On **iOS 15**, the passcode must be **off while the device is jailbroken**.
+</Warning>
+
+<Warning>
+  On **iOS 16**, the passcode must be **off since the last restore**. Performing **Reset All Contents and Settings** counts as a restore. You may restore from a backup afterward.
+</Warning>
+
+Additional limitations:
+
+- palera1n will **not work** inside VirtualBox, VMware, or any virtual machine that does not support PCI passthrough.
+- AMD desktop CPUs have a very low success rate with the checkm8 exploit. They are not recommended for use with palera1n.
+- Official Apple USB-C cables and some third-party USB-C cables **cannot** be used to enter DFU mode. A USB-A cable (with an adapter if needed) is strongly recommended.
+
+## History
+
+The palera1n jailbreak was first written by **Nebula** and **Mineek** on **September 26, 2022**, as a shell script. Tweak support with DEVELOPMENT kernels was added on October 2, 2022. RELEASE kernel support followed on November 14, 2022, and iOS 16 support on December 13, 2022.
+
+The first attempt to rewrite palera1n in C began on January 1, 2023. The current version described in this documentation is the second rewrite, which started on January 16, 2023, using checkra1n 1337 and a custom kernel patchfinder (KPF).

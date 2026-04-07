@@ -1,0 +1,96 @@
+---
+title: "Rootless mode"
+description: "Jailbreak your iOS/iPadOS device in rootless mode, where the root filesystem stays read-only and jailbreak files live under /var/jb."
+---
+
+In rootless mode, the root filesystem (`/`) remains read-only. Jailbreak files, daemons, and packages are stored under `/var/jb` instead of directly on `/`. This is the recommended mode for iOS and iPadOS devices.
+
+<Note>
+  Rootless is only supported on iOS and iPadOS. For tvOS or bridgeOS, use [rootful mode](/jailbreaking/rootful) instead.
+</Note>
+
+## What rootless means
+
+- The root filesystem (`/`) is never written to by palera1n.
+- All jailbreak files are placed under `/var/jb`, which acts as a virtual root for the jailbreak environment.
+- Because nothing is written to the system partition, rootless is generally lower-risk and easier to revert.
+- Launch daemons installed by packages go in `/var/jb/Library/LaunchDaemons`.
+- Early boot executables (run before daemons, after all filesystems mount) go in `/var/jb/etc/rc.d`.
+
+## When to use rootless
+
+Use rootless mode when:
+
+- You are jailbreaking an iOS or iPadOS device.
+- You want a simpler setup that does not require creating a new APFS volume.
+- You want to minimise risk to your system partition.
+
+## Jailbreaking in rootless mode
+
+<Warning>
+  palera1n is semi-tethered. After every reboot you must run palera1n again to re-enter the jailbroken state. The device will still boot normally without it.
+</Warning>
+
+<Steps>
+  <Step title="Connect your device">
+    Connect your iPhone or iPad to your computer with a USB cable.
+
+    <Note>
+      USB-A cables are recommended. Official Apple USB-C cables and some third-party USB-C cables cannot be used to enter DFU mode. A USB-A cable with a male USB-C to female USB-A adapter works correctly.
+    </Note>
+  </Step>
+  <Step title="Run palera1n in rootless mode">
+    Run the following command on your computer:
+
+    ```bash
+    palera1n -l
+    ```
+
+    The `-l` / `--rootless` flag tells palera1n to proceed in rootless mode.
+  </Step>
+  <Step title="Enter DFU mode">
+    palera1n will guide you through putting your device into DFU mode. Follow the on-screen instructions. If you need help, see the [DFU mode guide](/jailbreaking/dfu-mode).
+  </Step>
+  <Step title="Wait for the device to boot">
+    palera1n will exploit the device and boot it into the jailbroken state. Do not disconnect the device until it has fully booted.
+  </Step>
+  <Step title="Complete post-install setup">
+    After the device boots, follow the [post-install guide](/jailbreaking/post-install) to install a package manager and bootstrap your device.
+  </Step>
+</Steps>
+
+## File locations
+
+| Purpose | Path |
+|---|---|
+| Jailbreak launch daemons | `/var/jb/Library/LaunchDaemons` |
+| Early boot executables | `/var/jb/etc/rc.d` |
+| Temporary jailbreak filesystem | `/cores` |
+
+Early boot executables in `/var/jb/etc/rc.d` are run after all filesystems have been mounted, before daemons are launched.
+
+## Safe mode
+
+If a tweak or daemon causes issues, you can boot into safe mode. In safe mode, jailbreak daemons and early boot executables are not run. The loader app and the built-in SSH server remain available.
+
+```bash
+palera1n -l -s
+```
+
+To exit safe mode from within the device, use `p1ctl`:
+
+```bash
+p1ctl exitsafe
+```
+
+## Removing the jailbreak
+
+To remove the jailbreak while keeping your user data:
+
+```bash
+palera1n --force-revert
+```
+
+<Note>
+  Some jailbreak files may remain after reverting. Jailbreak app icons may also remain on the home screen for a while as the icon cache clears.
+</Note>

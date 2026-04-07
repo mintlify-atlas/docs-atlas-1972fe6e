@@ -1,0 +1,107 @@
+---
+title: "Apple T2 devices (bridgeOS)"
+description: "Jailbreaking the Apple T2 security chip on Intel Macs running bridgeOS 5.0 and higher."
+---
+
+The Apple T2 is a dedicated security chip present in Intel Mac models released between 2018 and 2020. It runs a separate operating system called bridgeOS on its own ARM processor, independently of macOS. palera1n targets the T2 chip itself — not macOS — exploiting the same checkm8 bootROM vulnerability used for iOS devices.
+
+<Warning>
+  There are no DFU instructions for T2 devices. There are no known ways to connect to the T2's USB interface while macOS is booted. See [the connection challenge](#the-connection-challenge) below.
+</Warning>
+
+## bridgeOS version support
+
+palera1n supports bridgeOS **5.0 through 10.0**.
+
+## Supported T2 Mac models
+
+<AccordionGroup>
+  <Accordion title="iMac">
+    | Model identifier |
+    |---|
+    | Apple T2 iMac20,1 |
+    | Apple T2 iMac20,2 |
+  </Accordion>
+  <Accordion title="MacBook Air">
+    | Model identifier |
+    |---|
+    | Apple T2 MacBookAir8,1 |
+    | Apple T2 MacBookAir8,2 |
+    | Apple T2 MacBookAir9,1 |
+  </Accordion>
+  <Accordion title="MacBook Pro">
+    | Model identifier |
+    |---|
+    | Apple T2 MacBookPro15,1 |
+    | Apple T2 MacBookPro15,2 |
+    | Apple T2 MacBookPro15,3 |
+    | Apple T2 MacBookPro15,4 |
+    | Apple T2 MacBookPro16,1 |
+    | Apple T2 MacBookPro16,2 |
+    | Apple T2 MacBookPro16,3 |
+    | Apple T2 MacBookPro16,4 |
+  </Accordion>
+  <Accordion title="iMac Pro, Mac mini, Mac Pro">
+    | Model identifier |
+    |---|
+    | Apple T2 iMacPro1,1 |
+    | Apple T2 Macmini8,1 |
+    | Apple T2 MacPro7,1 |
+  </Accordion>
+  <Accordion title="Unknown model (iBridge identifiers)">
+    | iBridge identifier | Note |
+    |---|---|
+    | iBridge2,11 | Unknown Mac |
+    | iBridge2,13 | Unknown Mac |
+  </Accordion>
+</AccordionGroup>
+
+## Jailbreak mode
+
+bridgeOS only supports **rootful** mode. The rootless jailbreak mode is not available on bridgeOS.
+
+From the man page:
+
+> On tvOS and bridgeOS, only rootful is supported.
+
+## Limitations
+
+### No DFU instructions
+
+There are no documented procedures for entering the T2's DFU mode while macOS is running on the host Mac. This is the primary constraint for T2 jailbreaking.
+
+### Bootstrapping not supported
+
+Bootstrapping is currently not supported on bridgeOS. You will not be able to install a package manager or bootstrap the jailbreak environment through the loader app the way you can on iOS or tvOS.
+
+From the man page:
+
+> Bootstrapping is currently not supported on this device.
+
+### SSH server on all interfaces
+
+The built-in SSH server on a jailbroken T2 runs on **port 44** and listens on **all interfaces** — not just loopback. This differs from iOS/iPadOS, where the SSH server is restricted to loopback.
+
+<Warning>
+  Because the T2 SSH server listens on all interfaces, it is reachable from the network. Be aware of this when operating a jailbroken T2 Mac on an untrusted network.
+</Warning>
+
+## The connection challenge
+
+The T2 chip is isolated from the host system's USB bus while macOS is running. This means:
+
+- You cannot use standard USB tools to communicate with the T2's USB interface from macOS.
+- There is no publicly documented method to force the T2 into DFU mode through a software command.
+- palera1n cannot guide you through DFU entry for T2 the way it does for iOS devices, and the `--dfuhelper` flag does not apply.
+
+This isolation is what makes T2 jailbreaking significantly more constrained than iOS jailbreaking, and is why bootstrapping and loader app support are not yet available for bridgeOS.
+
+## Post-jailbreak access
+
+After jailbreaking a T2 device, the SSH server is your primary means of interacting with the bridgeOS environment:
+
+```bash
+ssh root@<mac-ip-or-hostname> -p 44
+```
+
+Because bootstrapping is not supported, the tools available in the jailbreak environment are limited to those provided by the built-in overlay.

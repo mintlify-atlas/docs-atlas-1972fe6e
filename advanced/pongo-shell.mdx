@@ -1,0 +1,107 @@
+---
+title: "PongoOS shell"
+description: "Drop into a PongoOS shell for kernel debugging, custom KPF development, and low-level device research."
+---
+
+PongoOS is a bootloader-level environment that runs after the checkm8 exploit fires and before the iOS kernel starts. palera1n uses checkra1n to enter DFU mode, then loads PongoOS onto the device over USB. From there, PongoOS can load kernel modules, upload a ramdisk and overlay, patch the kernel, and finally hand off to XNU — or it can stop and give you an interactive shell instead.
+
+## Shell modes
+
+palera1n exposes two flags that halt the boot sequence at different points and leave the device at a PongoOS prompt.
+
+### Clean PongoOS shell (`-p`)
+
+```bash
+palera1n -p
+```
+
+Drops into a bare PongoOS shell. No default images (KPF, ramdisk, overlay) have been uploaded. The device is in the state PongoOS left it after initial startup. This is the lowest-level entry point palera1n offers.
+
+The flag corresponds to the `palerain_option_pongo_exit` internal flag (`1 << 13` in `paleinfo.h`).
+
+### Full PongoOS shell (`-P`)
+
+```bash
+palera1n -P
+```
+
+Like `-p`, but palera1n first uploads and applies the default images and options — KPF, ramdisk, overlay, and boot arguments — before handing control to the shell. The `bootx` command is not issued, so the kernel never starts. This lets you inspect or modify a fully prepared PongoOS environment.
+
+The flag corresponds to `palerain_option_pongo_full` (`1 << 15` in `paleinfo.h`).
+
+<Note>
+  In full shell mode (`-P`), the sequence palera1n runs before dropping to the shell is: `fuse lock`, `sep auto`, upload KPF → `modload`, upload ramdisk → `ramdisk`, upload overlay → `overlay`, then set boot arguments. The `bootx` command is intentionally omitted.
+</Note>
+
+## Identifying PongoOS over USB
+
+When a device is running PongoOS, it appears on the USB bus with the following identifiers, defined in `palerain.h`:
+
+```c
+#define PONGO_USB_VENDOR    0x05ac
+#define PONGO_USB_PRODUCT   0x4141
+```
+
+You can use these values to write your own USB tooling or to confirm that palera1n has successfully booted a device into PongoOS before attempting to issue commands.
+
+## Demote mode (`-d`)
+
+```bash
+palera1n -d
+```
+
+Sets the effective production fuse to 0. This enables hardware debugging features that are normally locked on production devices. Demote mode corresponds to `palerain_option_demote` (`1 << 14` in `paleinfo.h`).
+
+<Warning>
+  Demote mode is intended for hardware and kernel debugging. Do not use it unless you understand what setting the effective production fuse to 0 enables on your specific device.
+</Warning>
+
+## Kernel patchfinder (KPF)
+
+The kernel patchfinder is a PongoOS module that palera1n uploads before booting. It is responsible for locating and patching specific kernel routines at boot time — for example, disabling code-signing enforcement, enabling the jailbreak's root filesystem mount, and populating the `paleinfo` structure (magic `'PLSH'`, version 2) that jbinit reads after the kernel starts.
+
+The KPF must implement the `rootfs` PongoOS command to set the root device path in `paleinfo`. This is enforced by palera1n when you use a custom KPF.
+
+### Overriding the KPF
+
+```bash
+palera1n -K /path/to/custom.kpf
+```
+
+The `-K` / `--override-kpf` option replaces the built-in KPF module. If you supply a custom KPF, it must support the `rootfs` command in `paleinfo`. The palera1n PongoOS fork (`palera1n/PongoOS`, `iOS15` branch) is the reference implementation.
+
+See [Override files](/advanced/override-files) for the full list of files that can be replaced.
+
+## How palera1n interacts with PongoOS
+
+<Steps>
+  <Step title="Enter DFU mode">
+    palera1n (or its DFU helper thread) guides the device into DFU mode using the checkm8 bootROM exploit via the embedded checkra1n binary.
+  </Step>
+  <Step title="Load PongoOS">
+    checkra1n loads PongoOS onto the device. Once PongoOS is running, the device appears on USB as vendor `0x05ac`, product `0x4141`.
+  </Step>
+  <Step title="Issue PongoOS commands">
+    palera1n detects the PongoOS USB device and begins issuing commands over USB control transfers: `fuse lock`, `sep auto`, then file uploads for KPF, ramdisk, and overlay.
+  </Step>
+  <Step title="Boot or drop to shell">
+    If neither `-p` nor `-P` was passed, palera1n issues `bootx` and the kernel starts. With `-p`, palera1n exits immediately after PongoOS is detected. With `-P`, palera1n uploads all files and options but does not send `bootx`.
+  </Step>
+</Steps>
+
+## Use cases
+
+<CardGroup cols={2}>
+  <Card title="Kernel debugging" icon="bug">
+    Use `-p` to get a bare PongoOS shell, then manually load a debug-enabled KPF or issue commands to inspect memory before the kernel starts.
+  </Card>
+  <Card title="Custom KPF development" icon="code">
+    Iterate on a custom kernel patchfinder by overriding it with `-K` and using `-P` to verify PongoOS loads and initialises your module correctly without committing to a full boot.
+  </Card>
+  <Card title="Hardware debugging" icon="microchip">
+    Combine `-d` (demote) with a PongoOS shell to enable hardware debugging features that require the effective production fuse to be cleared.
+  </Card>
+  <Card title="Research" icon="magnifying-glass">
+    Use the PongoOS shell to explore the boot environment, inspect loaded images, and experiment with PongoOS commands before the iOS kernel takes control.
+  </Card>
+</CardGroup>

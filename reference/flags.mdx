@@ -1,0 +1,227 @@
+---
+title: "Palera1n Flags"
+description: "Reference for the palerain_option bit flags that control palera1n behavior, as defined in paleinfo.h."
+---
+
+## Overview
+
+palera1n uses a single 64-bit integer (`palerain_option_t`) to encode all runtime options. This value is written into the `paleinfo` structure appended to the ramdisk, and is accessible at runtime via `p1ctl palera1n_flags`.
+
+Each flag is a single bit in the 64-bit field:
+
+```c
+typedef uint64_t palerain_option_t;
+```
+
+## Reading Flags at Runtime
+
+Use `p1ctl palera1n_flags` on the jailbroken device to inspect the active flags.
+
+Print as a hexadecimal integer (default):
+
+```bash
+p1ctl palera1n_flags
+# 0x280000000
+```
+
+Print as named strings, one per line:
+
+```bash
+p1ctl palera1n_flags -s
+# palerain_option_rootless
+# palerain_option_ssv
+# palerain_option_bind_mount
+# palerain_option_overlay
+# palerain_option_cli
+```
+
+Read flags directly from the ramdisk block device (bypasses the daemon):
+
+```bash
+p1ctl palera1n_flags -d
+```
+
+## Flag Reference
+
+### Jailbreak Mode
+
+<ParamField path="palerain_option_rootful" type="bit 0  —  (1 << 0)">
+  Rootful jailbreak mode. Set when `-f, --fakefs` is passed to `palera1n`. The root filesystem (`/`) is writable via a fakefs APFS volume or, on older tvOS/bridgeOS, by modifying the real root filesystem.
+</ParamField>
+
+<ParamField path="palerain_option_rootless" type="bit 1  —  (1 << 1)">
+  Rootless jailbreak mode. Set when `-l, --rootless` is passed. The root filesystem cannot be written to; jailbreak files live under `/var/jb/`.
+</ParamField>
+
+<ParamField path="palerain_option_ssv" type="bit 7  —  (1 << 7)">
+  Signed System Volume is present. Indicates that the device uses Apple's SSV, which affects how the root filesystem is handled during jailbreak.
+</ParamField>
+
+<ParamField path="palerain_option_bind_mount" type="bit 22  —  (1 << 22)">
+  Bind mounts are used. This is always true on iOS 15 and later.
+</ParamField>
+
+<ParamField path="palerain_option_overlay" type="bit 23  —  (1 << 23)">
+  An overlay is present. Should always be true in normal jailbreak operation. The overlay is mounted at `/cores/binpack`.
+</ParamField>
+
+### Fakefs Management
+
+<ParamField path="palerain_option_setup_rootful" type="bit 2  —  (1 << 2)">
+  Create a new fakefs APFS volume. Set when `-c, --setup-fakefs` is passed together with `-f`.
+</ParamField>
+
+<ParamField path="palerain_option_setup_partial_root" type="bit 4  —  (1 << 4)">
+  The fakefs being created is a partial fakefs (smaller volume, some rarely-written paths remain read-only). Set when `-B, --setup-partial-fakefs` is passed. Required for 16 GB devices.
+</ParamField>
+
+<ParamField path="palerain_option_clean_fakefs" type="bit 9  —  (1 << 9)">
+  Clean the fakefs contents, but do not delete the APFS volume itself. Set when `-C, --clean-fakefs` is passed. **Not currently implemented** — this is a no-op in the current release.
+</ParamField>
+
+### Safe Mode
+
+<ParamField path="palerain_option_safemode" type="bit 25  —  (1 << 25)">
+  Safe mode is active. Jailbreak daemons and early-boot executables (`/etc/rc.d` on rootful, `/var/jb/etc/rc.d` on rootless) will not run. The loader app and built-in SSH server remain accessible. Set when `-s, --safe-mode` is passed.
+</ParamField>
+
+### Jailbreak Removal
+
+<ParamField path="palerain_option_force_revert" type="bit 24  —  (1 << 24)">
+  Unjailbreak the device while keeping user data. Set when `--force-revert` is passed. When combined with `palerain_option_rootful`, the device boots in rootless mode first to perform the removal.
+</ParamField>
+
+### Device and Recovery Control
+
+<ParamField path="palerain_option_dfuhelper_only" type="bit 12  —  (1 << 12)">
+  Run the DFU helper to guide the user into DFU mode, then exit without executing the exploit. Set when `-D, --dfuhelper` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_exit_recovery" type="bit 17  —  (1 << 17)">
+  Exit recovery mode then exit. Set when `-n, --exit-recovery` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_reboot_device" type="bit 18  —  (1 << 18)">
+  Reboot the device in normal mode then exit. Set when `-R, --reboot-device` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_enter_recovery" type="bit 19  —  (1 << 19)">
+  Enter recovery mode then exit. Set when `-E, --enter-recovery` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_device_info" type="bit 20  —  (1 << 20)">
+  Print device information (mode, product type, architecture, OS version, display name) then exit. Set when `-I, --device-info` is passed.
+</ParamField>
+
+### PongoOS Shell
+
+<ParamField path="palerain_option_pongo_exit" type="bit 13  —  (1 << 13)">
+  Boot into a clean PongoOS shell with no images or options uploaded, then exit. Set when `-p, --pongo-shell` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_pongo_full" type="bit 15  —  (1 << 15)">
+  Boot into a PongoOS shell after uploading default images and applying default options. Set when `-P, --pongo-full` is passed.
+</ParamField>
+
+### Hardware and Debugging
+
+<ParamField path="palerain_option_demote" type="bit 14  —  (1 << 14)">
+  Demote the effective production fuse status to 0, enabling hardware debugging features. Set when `-d, --demote` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_verbose_boot" type="bit 26  —  (1 << 26)">
+  Boot the device in verbose mode, showing boot logs on screen. Set when `-V, --verbose-boot` is passed.
+</ParamField>
+
+<ParamField path="palerain_option_telnetd" type="bit 32  —  (1 << 32)">
+  Enable the TELNET daemon on port 46 on all interfaces. Set when `-T, --telnetd` is passed. There is no authentication.
+</ParamField>
+
+### Interface Mode
+
+<ParamField path="palerain_option_tui" type="bit 10  —  (1 << 10)">
+  Terminal user interface (TUI) mode. Used when palera1n is built with TUI support and launched in an interactive terminal without explicitly selecting CLI mode.
+</ParamField>
+
+<ParamField path="palerain_option_jbinit_log_to_file" type="bit 30  —  (1 << 30)">
+  Make jbinit log to `/cores/jbinit.log` instead of standard output. Set when `-L, --jbinit-log-to-file` is passed. Deprecated flag, kept for compatibility.
+</ParamField>
+
+<ParamField path="palerain_option_cli" type="bit 31  —  (1 << 31)">
+  CLI mode. Disables the TUI and forces command-line output.
+</ParamField>
+
+<ParamField path="palerain_option_no_colors" type="bit 21  —  (1 << 21)">
+  Disable ANSI color codes in palera1n's own output. Set when `-S, --no-colors` is passed. External programs such as checkra1n clones may still output colors independently.
+</ParamField>
+
+### Informational / One-Shot
+
+<ParamField path="palerain_option_palerain_version" type="bit 16  —  (1 << 16)">
+  Print the palera1n version and exit. Set when `--version` is passed.
+</ParamField>
+
+## The `paleinfo` Structure
+
+Flags and other boot-time data are communicated to the jailbreak userspace through the `paleinfo` struct, which is appended to the ramdisk before it is uploaded to the device.
+
+```c
+#define PALEINFO_MAGIC   'PLSH'
+#define PALEINFO_VERSION 2U
+
+struct paleinfo {
+    uint32_t magic;       /* 'PLSH' */
+    uint32_t version;     /* 2 */
+    uint64_t kbase;       /* kernel base address */
+    uint64_t kslide;      /* kernel ASLR slide */
+    uint64_t flags;       /* unified palerain_option_t flags */
+    char     rootdev[0x10]; /* root device, e.g. "disk0s1s8" */
+};
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `magic` | `uint32_t` | Always `'PLSH'` (`0x504C5348`). Used to validate the structure. |
+| `version` | `uint32_t` | Structure version. Currently `2`. |
+| `kbase` | `uint64_t` | Kernel base address (virtual). Also accessible via `p1ctl kbase`. |
+| `kslide` | `uint64_t` | Kernel ASLR slide. Also accessible via `p1ctl kslide`. |
+| `flags` | `uint64_t` | Bitmask of `palerain_option_*` values. |
+| `rootdev` | `char[16]` | Root device name, e.g. `disk0s1s8`. |
+
+<Note>
+  `p1ctl palera1n_flags -d` reads the `flags` field directly from the ramdisk block device, bypassing the palera1n daemon. This can be useful for diagnostics when the daemon is unavailable.
+</Note>
+
+## Flag Quick Reference
+
+| Flag | Bit | Value | CLI option |
+|------|-----|-------|------------|
+| `palerain_option_rootful` | 0 | `0x1` | `-f` |
+| `palerain_option_rootless` | 1 | `0x2` | `-l` |
+| `palerain_option_setup_rootful` | 2 | `0x4` | `-c` |
+| `palerain_option_setup_partial_root` | 4 | `0x10` | `-B, --setup-partial-fakefs` |
+| `palerain_option_ssv` | 7 | `0x80` | (set by PongoOS) |
+| `palerain_option_clean_fakefs` | 9 | `0x200` | `-C` (no-op) |
+| `palerain_option_tui` | 10 | `0x400` | (automatic) |
+| `palerain_option_dfuhelper_only` | 12 | `0x1000` | `-D` |
+| `palerain_option_pongo_exit` | 13 | `0x2000` | `-p` |
+| `palerain_option_demote` | 14 | `0x4000` | `-d` |
+| `palerain_option_pongo_full` | 15 | `0x8000` | `-P` |
+| `palerain_option_palerain_version` | 16 | `0x10000` | `--version` |
+| `palerain_option_exit_recovery` | 17 | `0x20000` | `-n` |
+| `palerain_option_reboot_device` | 18 | `0x40000` | `-R` |
+| `palerain_option_enter_recovery` | 19 | `0x80000` | `-E` |
+| `palerain_option_device_info` | 20 | `0x100000` | `-I` |
+| `palerain_option_no_colors` | 21 | `0x200000` | `-S` |
+| `palerain_option_bind_mount` | 22 | `0x400000` | (always set on iOS 15+) |
+| `palerain_option_overlay` | 23 | `0x800000` | (always set) |
+| `palerain_option_force_revert` | 24 | `0x1000000` | `--force-revert` |
+| `palerain_option_safemode` | 25 | `0x2000000` | `-s` |
+| `palerain_option_verbose_boot` | 26 | `0x4000000` | `-V` |
+| `palerain_option_jbinit_log_to_file` | 30 | `0x40000000` | `-L` (deprecated) |
+| `palerain_option_cli` | 31 | `0x80000000` | `--cli` |
+| `palerain_option_telnetd` | 32 | `0x100000000` | `-T` |
+
+## See Also
+
+`palera1n(1)`, `p1ctl(8)`

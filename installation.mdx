@@ -1,0 +1,145 @@
+---
+title: "Installation"
+description: "Download and install palera1n on your Linux or macOS computer."
+---
+
+## System requirements
+
+Before installing palera1n, make sure your computer meets the following requirements:
+
+- **Operating system**: Linux or macOS
+- **Cable**: USB-A cable is strongly recommended (see [USB-C caveats](#usb-c-caveats))
+- **USB port**: A direct USB port on your machine, not a hub if possible
+
+<Warning>
+  palera1n does **not** work inside VirtualBox, VMware, or any virtual machine that does not support PCI passthrough.
+</Warning>
+
+### AMD CPU warning
+
+<Warning>
+  AMD desktop CPUs (not AMD mobile) have a very low success rate with the checkm8 exploit. It is not recommended to use palera1n on a desktop AMD CPU machine.
+</Warning>
+
+AMD mobile CPUs (laptops) are not affected by this issue.
+
+### USB-C caveats
+
+<Info>
+  USB-C cables may have issues with palera1n and DFU mode entry. Due to different accessory IDs in USB-C cables, your device may not be recognized — the cable may fail to assert the USB voltage pin correctly.
+</Info>
+
+- Official Apple USB-C cables and some third-party USB-C cables **cannot** be used to enter DFU mode.
+- A **USB-A cable** with a male USB-C to female USB-A adapter works correctly.
+- USB-C ports on Apple Silicon Macs may require manually unplugging and replugging the Lightning cable after the checkm8 exploit. Connecting through a USB hub may resolve this.
+
+## Download palera1n
+
+Visit **[https://palera.in](https://palera.in)** to download the latest release of palera1n for your platform.
+
+## Install on macOS
+
+<Steps>
+  <Step title="Download the macOS binary">
+    Download the latest `palera1n-macos-universal` binary from [https://palera.in](https://palera.in).
+  </Step>
+  <Step title="Make the binary executable">
+    Open Terminal and run:
+
+    ```bash
+    chmod +x palera1n-macos-universal
+    ```
+  </Step>
+  <Step title="Move to a directory in your PATH (optional)">
+    To run palera1n from anywhere, move it to `/usr/local/bin`:
+
+    ```bash
+    sudo mv palera1n-macos-universal /usr/local/bin/palera1n
+    ```
+  </Step>
+  <Step title="Verify the installation">
+    Confirm palera1n is working:
+
+    ```bash
+    palera1n --version
+    ```
+
+    You should see version `2.2.1` in the output.
+  </Step>
+</Steps>
+
+<Note>
+  On macOS, you may need to allow the binary in **System Settings → Privacy & Security** the first time you run it, since it is not signed with an Apple Developer certificate distributed via the App Store.
+</Note>
+
+## Install on Linux
+
+<Steps>
+  <Step title="Download the Linux binary">
+    Download the appropriate binary for your architecture from [https://palera.in](https://palera.in):
+
+    - `palera1n-linux-x86_64` for 64-bit x86 systems
+    - `palera1n-linux-arm64` for 64-bit ARM systems
+  </Step>
+  <Step title="Make the binary executable">
+    ```bash
+    chmod +x palera1n-linux-x86_64
+    ```
+
+    Substitute the filename for your architecture if needed.
+  </Step>
+  <Step title="Move to a directory in your PATH (optional)">
+    ```bash
+    sudo mv palera1n-linux-x86_64 /usr/local/bin/palera1n
+    ```
+  </Step>
+  <Step title="Install required dependencies">
+    palera1n on Linux requires `usbmuxd` to be running for normal-mode device detection. Install and start it using your distribution's package manager:
+
+    ```bash
+    # Debian/Ubuntu
+    sudo apt install usbmuxd
+    sudo systemctl start usbmuxd
+
+    # Arch Linux
+    sudo pacman -S usbmuxd
+    sudo systemctl start usbmuxd
+    ```
+
+    <Info>
+      Without `usbmuxd`, palera1n will warn that `/var/run/usbmuxd` was not found and normal mode device detection will not work. The tool can still function if you put the device into DFU mode manually before running palera1n.
+    </Info>
+  </Step>
+  <Step title="Verify the installation">
+    ```bash
+    palera1n --version
+    ```
+
+    You should see version `2.2.1` in the output.
+  </Step>
+</Steps>
+
+<Warning>
+  On Apple Silicon Macs running Linux: since there are no built-in USB hubs, at least one USB device must be manually plugged in before palera1n can initialize.
+</Warning>
+
+## Verify your device is supported
+
+Once palera1n is installed, you can connect your device and check its information:
+
+```bash
+palera1n -I
+```
+
+This prints details about the connected device and exits without making any changes.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Follow the step-by-step guide to jailbreak your device.
+  </Card>
+  <Card title="Supported devices" icon="mobile" href="/devices/supported-devices">
+    Check the full list of supported devices and iOS versions.
+  </Card>
+</CardGroup>

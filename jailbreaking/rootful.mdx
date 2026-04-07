@@ -1,0 +1,130 @@
+---
+title: "Rootful mode"
+description: "Jailbreak your device in rootful (fakefs) mode, where the root filesystem is writable and backed by a new APFS volume."
+---
+
+In rootful mode, palera1n creates a new APFS volume and mounts it as the root filesystem (`/`), making `/` fully writable. This is required for tvOS and bridgeOS, and for older iOS/iPadOS versions where fakefs is not available.
+
+<Warning>
+  The `-f` / `--fakefs` flag must be passed to palera1n for every rootful operation — setup, re-jailbreaking, and removing the jailbreak.
+</Warning>
+
+## What rootful means
+
+- A new APFS volume is created on the device and mounted as `/`, giving you a writable root filesystem.
+- On iOS/iPadOS 15.0 and later (and tvOS 18.2 and later), this new volume is a "fakefs" — a copy of the real root that palera1n manages.
+- On older versions where fakefs does not apply, palera1n modifies the actual root filesystem directly.
+- Launch daemons installed by packages go in `/Library/LaunchDaemons`.
+- Early boot executables (run before daemons, after all filesystems mount) go in `/etc/rc.d`.
+
+## When rootful is required
+
+<CardGroup cols={2}>
+  <Card title="tvOS" icon="tv">
+    Rootless is not supported on tvOS. Rootful is the only available mode.
+  </Card>
+  <Card title="bridgeOS" icon="microchip">
+    Rootless is not supported on bridgeOS. Rootful is the only available mode.
+  </Card>
+</CardGroup>
+
+On iOS and iPadOS, rootless is generally preferred. Use rootful if you specifically need a writable root filesystem.
+
+## Storage requirements
+
+<Warning>
+  Fakefs takes up approximately **5–10 GB** of storage and can take **up to 10 minutes** to set up. Ensure your device has enough free space before proceeding.
+</Warning>
+
+For devices with **16 GB** of storage, use the partial fakefs option (`-B`) instead of full fakefs (`-c`). Partial fakefs uses less space by keeping rarely-written paths read-only via bind mounts.
+
+## First-time setup
+
+<Steps>
+  <Step title="Connect your device">
+    Connect your device to your computer with a USB cable.
+
+    <Note>
+      USB-A cables are recommended. Official Apple USB-C cables and some third-party USB-C cables cannot be used to enter DFU mode. A USB-A cable with a male USB-C to female USB-A adapter works correctly.
+    </Note>
+  </Step>
+  <Step title="Create the fakefs volume">
+    Run the appropriate command for your device's storage capacity:
+
+    <Tabs>
+      <Tab title="Standard devices (>16 GB)">
+        ```bash
+        palera1n -fc
+        ```
+
+        The `-f` flag enables rootful mode. The `-c` / `--setup-fakefs` flag creates the new APFS volume. This will fail if a fakefs volume already exists.
+      </Tab>
+      <Tab title="16 GB devices">
+        ```bash
+        palera1n -Bf
+        ```
+
+        The `-B` / `--setup-partial-fakefs` flag creates a smaller fakefs using bind mounts for rarely-written paths, reducing storage use. `-B` already implies fakefs creation, so `-c` is not needed separately.
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Enter DFU mode">
+    palera1n will guide you through putting your device into DFU mode. Follow the on-screen instructions. If you need help, see the [DFU mode guide](/jailbreaking/dfu-mode).
+  </Step>
+  <Step title="Wait for setup to complete">
+    The device will reboot into recovery mode after fakefs is set up. This process can take up to 10 minutes. Do not disconnect the device.
+  </Step>
+  <Step title="Complete post-install setup">
+    After the device boots, follow the [post-install guide](/jailbreaking/post-install) to install a package manager and bootstrap your device.
+  </Step>
+</Steps>
+
+## Re-jailbreaking after a reboot
+
+Because palera1n is semi-tethered, you must run it again after every reboot to re-enter the jailbroken state.
+
+```bash
+palera1n -f
+```
+
+<Note>
+  The fakefs volume already exists after first-time setup, so you do not need to pass `-c` again. Only pass `-f`.
+</Note>
+
+## File locations
+
+| Purpose | Path |
+|---|---|
+| Jailbreak launch daemons | `/Library/LaunchDaemons` |
+| Early boot executables | `/etc/rc.d` |
+| Temporary jailbreak filesystem | `/cores` |
+
+Early boot executables in `/etc/rc.d` are run after all filesystems have been mounted, before daemons are launched.
+
+## Safe mode
+
+To boot into safe mode (jailbreak daemons and early boot executables are not run):
+
+```bash
+palera1n -f -s
+```
+
+To exit safe mode from within the device:
+
+```bash
+p1ctl exitsafe
+```
+
+## Removing the jailbreak
+
+To remove the jailbreak in rootful mode while keeping user data:
+
+```bash
+palera1n --force-revert -f
+```
+
+<Note>
+  When `--force-revert` is used with `-f`, the device boots in rootless mode first, then deletes the jailbreak files. Installing the jailbreak environment via the loader app is not supported when using these flags together. Some jailbreak files may remain after reverting.
+</Note>
+
+You can also use `p1ctl revert-install` from within the device for rootful with realfs (not fakefs). On rootful with fakefs, use `palera1n --force-revert -f` from your computer instead.
